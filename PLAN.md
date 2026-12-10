@@ -1,0 +1,197 @@
+# Guitaringo — gamified guitar practice app (Android)
+
+> **Guitaringo** is an independent, open-source project. It is **not affiliated with, endorsed
+> by, or sponsored by JustinGuitar / Justin Sandercoe or Duolingo**. See README.md → Disclaimer.
+> This file is the full plan. When resuming,
+> tell Claude: *"Read PLAN.md and start Phase N."* Progress is tracked in the checklist at the bottom.
+
+## 1. Goal
+
+A public, open-source Android app that keeps learners motivated to learn guitar by wrapping a structured
+beginner curriculum (modelled on the *order and skills* of the free JustinGuitar Beginner
+Course) in Duolingo-style mechanics: daily streaks, XP, short sessions, a skill path,
+and — the killer feature — **the phone listens through the mic and checks if I actually
+played the chord/note right.**
+
+Non-goals (for v1): accounts/cloud sync, social leaderboards, iOS, monetisation.
+Distribution: GitHub releases (APK) first; F-Droid / Play Store later (Phase 8).
+
+## 2. Content & legal approach (decided)
+
+- **Do not copy** Justin's videos, text, diagrams or branding into the app. His content is
+  free to watch, not free to redistribute.
+- **Do** use the same *curriculum order* (chords, skills, practice routines — facts about
+  guitar aren't copyrightable) and write our own short explanations.
+- Each lesson has an optional **"Watch Justin's lesson"** button that deep-links to the
+  matching lesson on justinguitar.com / YouTube. Watching = the "learn" step; the app = the
+  "practice + prove it" step. This keeps the app useful *alongside* the course I'm already doing.
+- Chord diagrams are rendered by our own code from fingering data (no copied images).
+
+### 2.1 Public-project rules (because the repo is public)
+- Never use "JustinGuitar", "Justin", "Duolingo" or their logos/colours in the app name,
+  icon, store listing or screenshots. Mentions only as plain-text references with the
+  disclaimer ("independent; not affiliated").
+- In-app **About / Disclaimer screen** (same text as README) + one-time notice on first launch.
+- "Watch the lesson" links are optional and configurable; ship a setting to hide them. Link
+  text: "Watch a free video lesson (external site)", not branded.
+- Curriculum JSON contains only our own words, chord fingerings and external URLs — no
+  scraped text, images or video.
+- No copyrighted song lyrics/tabs; songs use chord progressions only (+ title/artist as
+  reference) or public-domain/original songs.
+- Licence: **MIT** for code; curriculum JSON also MIT (our own text).
+- Privacy: mic audio is processed on-device only, never stored or uploaded (debug WAV
+  recording is opt-in and local). No analytics, no ads, no network except opening links.
+  Add a short PRIVACY.md before any store release.
+
+## 3. Curriculum (Beginner Grade 1 → 3)
+
+JustinGuitar's Beginner Course = 3 grades, ~23 modules, ~200 lessons. Grade 1 = the
+8 essential open chords + basic 8th-note strumming. Grade 1 "pass" bar: play the 8 chords
+from memory in any order, and ~30 clean changes/minute between any pair.
+Known anchors: Module 1 = "A & D chords + first song"; Module 7 = "Air changes, dynamics &
+consolidation". **Exact module list must be verified against justinguitar.com/begin at
+build time** (Phase 2 task) — below is the planned unit structure:
+
+| Unit | Skills | Practice types |
+|---|---|---|
+| 0. Setup | Parts of guitar, holding, tuning, reading chord boxes | Built-in tuner, diagram quiz |
+| 1. D & A | D, A chords; D↔A changes; first strum | Chord check (mic), 1-min changes |
+| 2. E | E chord; A/D/E changes | Chord check, changes, simple song |
+| 3. Em & Am | Minor chords | Major/minor ear quiz, changes |
+| 4. Dm, G, C | Remaining essential chords | Chord check, changes |
+| 5. Strumming | Down strums, 8th-note "D DU UDU" pattern, metronome | Rhythm tap/strum timing game |
+| 6. Consolidation | All 8 chords, air changes, dynamics | "Grade 1 exam" boss level |
+| 7–12. Grade 2 | Fmaj7, Cadd9, power chords, Am/Em pentatonic intro, 16th strumming, Asus/Dsus | Note detection for riffs |
+| 13–18. Grade 3 | F barre, Bm barre, 12-bar blues, fingerstyle intro, more strum patterns | Barre chord check, blues shuffle |
+
+Content lives in JSON (`assets/curriculum/*.json`) so new lessons need no code changes.
+
+## 4. Core features
+
+### 4.1 Motivation loop (the Duolingo part)
+- **Daily goal** (5/10/15/20 min of practice) → completing it extends the **streak** 🔥.
+- **Streak freeze** (earned every 7-day streak, max 2 banked).
+- **XP** per exercise; level badge; weekly XP chart.
+- **Skill path**: units as nodes on a vertical path; locked until previous unit passed.
+- **Crowns / mastery** per unit (1–3): re-practice old units to keep them "fresh"; units decay
+  if not practiced for N days (spaced repetition — keeps old chords alive).
+- **Daily reminder notification** at chosen time + "streak in danger" reminder at 8pm.
+- **Achievements**: first chord, 7/30/100-day streak, 30 changes/min, Grade 1 passed, etc.
+- **Practice log**: total minutes, chord-change records per pair (personal bests).
+
+### 4.2 Exercise types
+1. **Learn card** — chord diagram + our explanation + "watch Justin" link.
+2. **Chord check (mic)** — "Play D". App listens, shows ✅/❌ + which strings sound wrong-ish.
+3. **One-minute changes** — classic JustinGuitar drill: alternate two chords for 60 s; app
+   counts changes via mic (onset + chord match) or manual tap fallback. Stores PB.
+4. **Strum along** — metronome + scrolling strum pattern; mic onset detection scores timing.
+5. **Diagram quiz** — "Which chord is this?" / "Tap the fingers for G" (no guitar needed —
+   good for commute review).
+6. **Ear quiz** — major vs minor, same vs different chord (pre-recorded/synthesized audio).
+7. **Song practice** — chord progression scroll at adjustable BPM (we write progressions;
+   no copyrighted lyrics), link to song lesson.
+8. **Tuner** — always accessible tool.
+
+### 4.3 Session format
+Lesson = 5–10 exercises, ~5 min. Mistakes cost a heart? → **No hearts** (punishing on a
+physical instrument); instead failed items get re-queued at the end of the lesson.
+
+## 5. Tech stack (decided)
+
+- **Kotlin + Jetpack Compose** (Material 3), single-activity, Navigation-Compose.
+- **Room** (SQLite) for progress/streaks/logs; **DataStore** for settings.
+- **Hilt** for DI. **WorkManager** + **AlarmManager** for reminders/notifications.
+- **Audio**: `AudioRecord` (44.1 kHz mono PCM16), processing on a background coroutine.
+  - Pitch (tuner, single notes): **YIN or MPM** implemented ourselves (~150 lines) — avoids
+    TarsosDSP's GPL. TarsosDSP is a fine reference implementation.
+  - Chords: **FFT → chromagram (12 pitch classes) → cosine match vs chord templates**
+    (template = expected pitch classes, weighted by harmonics). Only need to distinguish
+    the chord *asked for* from "wrong", which is far easier than open-ended recognition.
+    Reference: CrystalBall (Kotlin, FFT+chromagram+templates, no NDK).
+  - Onsets (strum timing / counting changes): spectral-flux onset detector.
+  - Fallback/upgrade path: a small TFLite model trained on recorded chords if templates
+    prove too noisy.
+- **Min SDK 26**, target latest. Build with Gradle Kotlin DSL + version catalog.
+- Build/test from CLI: `./gradlew assembleDebug`, install via `adb install` on my phone.
+
+### Package layout
+```
+app/src/main/java/.../
+  data/        Room entities, DAOs, CurriculumRepository (JSON loader), ProgressRepository
+  domain/      StreakCalculator, XpRules, MasteryDecay, LessonEngine (queue, re-queue)
+  audio/       MicRecorder, Fft, Chromagram, ChordMatcher, PitchDetector(YIN), OnsetDetector
+  ui/          path/, lesson/, exercises/*, tuner/, stats/, settings/, components/ChordDiagram
+  notify/      ReminderWorker, StreakDangerReceiver
+assets/curriculum/  units.json, chords.json (fingerings + pitch classes), lessons/*.json
+```
+
+### Data model (Room)
+- `UnitProgress(unitId, crowns, lastPracticedAt, unlocked)`
+- `ExerciseResult(id, exerciseId, timestamp, success, score, durationSec)`
+- `DailyActivity(date, practiceSeconds, xp, goalMet)` → streak derived from consecutive goalMet days (+ freezes)
+- `ChangeRecord(chordA, chordB, bestPerMinute, date)`
+- `Achievement(id, unlockedAt)`
+- `StreakState(freezesBanked, …)`
+
+## 6. Phases (each ≈ one work session)
+
+**Phase 1 — Skeleton**: Gradle project, Compose, Hilt, Room, navigation, theme, bottom nav
+(Path / Practice / Tuner / Stats). Builds and runs on phone.
+
+**Phase 2 — Curriculum data**: verify module list from justinguitar.com/begin; write
+`chords.json` (8 essential + Grade 2/3 chords: frets, fingers, pitch classes) and Units 0–6
+lesson JSON; `ChordDiagram` composable; Learn card + Diagram quiz exercises. Lesson engine
+(queue, re-queue failures, finish screen with XP).
+
+**Phase 3 — Gamification**: XP, daily goal, streak + freezes, skill path UI with locks/crowns,
+mastery decay, achievements, stats screen, reminder notifications. *After this phase the app
+is already usable daily (with manual "I did it" confirmations).*
+
+**Phase 4 — Audio I: tuner + pitch**: mic permission flow, `MicRecorder`, YIN detector, tuner
+screen. Validate with real guitar.
+
+**Phase 5 — Audio II: chord check**: FFT/chromagram/template matcher, chord-check exercise,
+calibration screen (noise floor), threshold tuning with my own recordings (save debug WAVs).
+
+**Phase 6 — Audio III: rhythm**: metronome (`AudioTrack`, sample-accurate clicks), onset
+detector, one-minute-changes counter, strum-along scoring, song practice scroller.
+
+**Phase 7 — Grade 2 & 3 content + polish**: remaining units, "exam" boss levels, animations,
+sounds, haptics, app icon, dark mode, backup/export of progress to a JSON file.
+
+**Phase 8 — Release**: About/Disclaimer screen, PRIVACY.md, signed release APK via GitHub
+Actions + GitHub Releases, screenshots in README, CONTRIBUTING.md (how to add lessons in
+JSON), optionally F-Droid / Play Store.
+
+**Later / maybe**: home-screen streak widget (Glance), Wear OS reminder, TFLite chord model,
+translations.
+
+## 7. Risks & mitigations
+- **Chord detection accuracy** (cheap phone mics, room noise, out-of-tune guitar) → force
+  tuner check before audio exercises; only verify the *expected* chord; generous thresholds;
+  always offer a "I played it right" override so a false negative never kills motivation.
+- **Scope creep** → Phase 3 ends with a usable app; audio is additive.
+- **Curriculum drift** from Justin's site → content is JSON; links can be updated without code.
+
+## 8. Dev environment needed (check before Phase 1)
+- JDK 17+, Android SDK (cmdline-tools, platform-tools, build-tools), Gradle wrapper.
+  Android Studio optional — everything should be doable from CLI on Fedora.
+- Phone with USB debugging enabled (`adb devices` shows it).
+
+## 9. Progress checklist
+- [ ] Phase 1 — Skeleton
+- [ ] Phase 2 — Curriculum data + basic exercises
+- [ ] Phase 3 — Gamification (usable MVP)
+- [ ] Phase 4 — Tuner / pitch detection
+- [ ] Phase 5 — Chord check
+- [ ] Phase 6 — Rhythm / changes / songs
+- [ ] Phase 7 — Grade 2–3 content + polish
+- [ ] Phase 8 — Public release (disclaimer screen, privacy, CI releases)
+- [x] Repo created: https://github.com/zivpeltz/guitaringo (README, LICENSE, disclaimer)
+
+## Sources consulted
+- https://justinguitar.com/begin — course overview (3 grades, 23 modules, 204 lessons)
+- https://community.justinguitar.com/t/how-to-pass-grade-1/2478 — Grade 1 pass criteria
+- https://community.justinguitar.com/c/beginner-guitar-course-grade-one/a-d-chords-your-first-song/136 — Module 1
+- https://github.com/mkay/CrystalBall — Kotlin chord detection (FFT + chromagram + templates)
+- https://github.com/st-h/TarsosDSP — YIN/MPM pitch reference (GPL; reference only)
