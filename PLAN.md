@@ -100,7 +100,8 @@ physical instrument); instead failed items get re-queued at the end of the lesso
 
 - **Kotlin + Jetpack Compose** (Material 3), single-activity, Navigation-Compose.
 - **Room** (SQLite) for progress/streaks/logs; **DataStore** for settings.
-- **Hilt** for DI. **WorkManager** + **AlarmManager** for reminders/notifications.
+- **Manual DI** (`AppContainer` in the Application class) — chose this over Hilt in Phase 1 to
+  keep the AGP 9 build simple; revisit only if wiring gets painful. **WorkManager** + **AlarmManager** for reminders/notifications.
 - **Audio**: `AudioRecord` (44.1 kHz mono PCM16), processing on a background coroutine.
   - Pitch (tuner, single notes): **YIN or MPM** implemented ourselves (~150 lines) — avoids
     TarsosDSP's GPL. TarsosDSP is a fine reference implementation.
@@ -111,7 +112,8 @@ physical instrument); instead failed items get re-queued at the end of the lesso
   - Onsets (strum timing / counting changes): spectral-flux onset detector.
   - Fallback/upgrade path: a small TFLite model trained on recorded chords if templates
     prove too noisy.
-- **Min SDK 26**, target latest. Build with Gradle Kotlin DSL + version catalog.
+- **Min SDK 26**, target 36, compileSdk 37.2 (AndroidX libs require ≥37.1). AGP 9.5.3 (built-in
+  Kotlin 2.5.0), Gradle 9.9.4, KSP 2.3.15. Versions in `gradle/libs.versions.toml`. Build with Gradle Kotlin DSL + version catalog.
 - Build/test from CLI: `./gradlew assembleDebug`, install via `adb install` on my phone.
 
 ### Package layout
@@ -173,13 +175,16 @@ translations.
 - **Scope creep** → Phase 3 ends with a usable app; audio is additive.
 - **Curriculum drift** from Justin's site → content is JSON; links can be updated without code.
 
-## 8. Dev environment needed (check before Phase 1)
-- JDK 17+, Android SDK (cmdline-tools, platform-tools, build-tools), Gradle wrapper.
-  Android Studio optional — everything should be doable from CLI on Fedora.
+## 8. Dev environment
+- Needs a full **JDK 17+ with `javac`**. On this machine the system Java 25 is runtime-only, so
+  build with `JAVA_HOME=~/.jdks/jdk-17 ./gradlew assembleDebug`.
+- Android SDK at `~/Android/Sdk` (has platform-tools; no cmdline-tools). AGP downloads missing
+  platforms itself. `local.properties` (gitignored) points to it.
+- APK output: `app/build/outputs/apk/debug/app-debug.apk`.
 - Phone with USB debugging enabled (`adb devices` shows it).
 
 ## 9. Progress checklist
-- [ ] Phase 1 — Skeleton
+- [x] Phase 1 — Skeleton (2026-12-10: theme, 4-tab nav, Room DB, DataStore settings, launcher icon)
 - [ ] Phase 2 — Curriculum data + basic exercises
 - [ ] Phase 3 — Gamification (usable MVP)
 - [ ] Phase 4 — Tuner / pitch detection

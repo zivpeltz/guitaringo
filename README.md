@@ -4,7 +4,7 @@
 beginner guitar practice into short daily sessions with streaks, XP and a skill path,
 and uses your phone's microphone to check that you actually played the chord.
 
-> 🚧 **Status: planning.** No code yet. See [PLAN.md](PLAN.md) for the full design and roadmap.
+> 🚧 **Status: early development.** The app skeleton builds, but there are no lessons yet. See [PLAN.md](PLAN.md) for the design and roadmap.
 
 ## Planned features
 - 🔥 Daily goals, streaks and streak freezes
@@ -31,6 +31,14 @@ mentioned only for reference.
 - Guitaringo is provided **"as is", without warranty of any kind** (see [LICENSE](LICENSE)).
   It is not a substitute for a qualified teacher. Take breaks and stop if you feel pain.
   The authors are not responsible for any injury, damage or loss.
+
+## Building
+Requires a full JDK 17+ (with `javac`) and the Android SDK.
+
+```sh
+./gradlew assembleDebug          # set JAVA_HOME if your default Java has no javac
+adb install app/build/outputs/apk/debug/app-debug.apk
+```
 
 ## Contributing
 Lessons will be plain JSON files, so you can contribute content without writing Kotlin.
