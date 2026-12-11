@@ -1,0 +1,398 @@
+{
+  "units": [
+    {
+      "id": "g1u0",
+      "grade": 1,
+      "title": "Getting started",
+      "description": "Know your guitar, read chord diagrams, and tune up.",
+      "externalUrl": "https://www.justinguitar.com/classes/beginner-guitar-course-grade-one",
+      "lessons": [
+        {
+          "id": "g1u0l1",
+          "title": "Meet your guitar",
+          "exercises": [
+            { "type": "info", "title": "The parts that matter",
+              "text": "The headstock holds the tuning pegs. The thin strip where the strings leave the headstock is the nut. The metal bars across the neck are frets. Strings run down over the body to the bridge.\n\nYou press strings against the neck with your fretting hand and strike them with your strumming hand." },
+            { "type": "info", "title": "String names and numbers",
+              "text": "From the thickest string to the thinnest, the open strings are E A D G B E.\n\nA handy way to remember: Eddie Ate Dynamite, Good Bye Eddie.\n\nStrings are numbered from the thinnest: the thin high E is string 1, the thick low E is string 6." },
+            { "type": "choice", "question": "Which string is string 1?",
+              "options": ["The thinnest string", "The thickest string", "The middle string"], "answer": 0,
+              "explanation": "Strings are counted from the thinnest (high E, string 1) to the thickest (low E, string 6)." },
+            { "type": "choice", "question": "What are the open string names, thickest to thinnest?",
+              "options": ["E A D G B E", "E B G D A E", "A B C D E F"], "answer": 0,
+              "explanation": "Eddie Ate Dynamite, Good Bye Eddie: E A D G B E." },
+            { "type": "choice", "question": "What are the metal bars across the neck called?",
+              "options": ["Frets", "Bridges", "Nuts"], "answer": 0 }
+          ]
+        },
+        {
+          "id": "g1u0l2",
+          "title": "Reading chord diagrams",
+          "exercises": [
+            { "type": "info", "title": "How a chord diagram works",
+              "text": "Picture the guitar standing up, facing you. Vertical lines are strings, with the thick low E on the left. Horizontal lines are frets, and the thick line at the top is the nut.\n\nDots show where to put your fingers. The number in a dot says which finger: 1 index, 2 middle, 3 ring, 4 pinky.\n\nAbove the nut, O means play the string open and X means don't play it." },
+            { "type": "choice", "question": "An X above a string means…",
+              "options": ["Don't play that string", "Play it open", "Use your pinky"], "answer": 0 },
+            { "type": "choice", "question": "Which finger is finger 3?",
+              "options": ["Ring finger", "Middle finger", "Pinky"], "answer": 0,
+              "explanation": "1 index, 2 middle, 3 ring, 4 pinky. Your thumb stays behind the neck." },
+            { "type": "choice", "question": "On a chord diagram, the leftmost line is…",
+              "options": ["The thick low E string", "The thin high E string", "The nut"], "answer": 0 },
+            { "type": "info", "title": "Where your fingertip goes",
+              "text": "Press with the very tip of your finger, just behind the fret (on the side towards the headstock), not on top of it. Close to the fret means less pressure and less buzzing." },
+            { "type": "choice", "question": "Where should your fingertip press?",
+              "options": ["Just behind the fret", "Right on top of the fret", "In the middle between two frets"], "answer": 0 }
+          ]
+        },
+        {
+          "id": "g1u0l3",
+          "title": "Tuning and posture",
+          "exercises": [
+            { "type": "info", "title": "Tune every time",
+              "text": "Strings drift out of tune all the time. Tune every time you pick up the guitar, before anything else. A clip-on tuner or any tuner app works; Guitaringo will get its own tuner soon." },
+            { "type": "practice", "title": "Tune all six strings",
+              "text": "Tune each string to E A D G B E, thickest to thinnest. If a note is too high, loosen the string and come back up to it: tuning up to a note holds better than tuning down.", "seconds": 180 },
+            { "type": "info", "title": "Relaxed posture",
+              "text": "Sit up straight with the guitar close to your body. Keep your fretting thumb roughly behind the neck, your wrist loose, and your shoulders down. If anything hurts, stop and shake it out. Tension is the enemy of clean chords." },
+            { "type": "choice", "question": "When should you tune your guitar?",
+              "options": ["Every time you play", "Once a week", "Only when it sounds really bad"], "answer": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g1u1",
+      "grade": 1,
+      "title": "D and A",
+      "description": "Your first two chords and your first chord change.",
+      "externalUrl": "https://www.justinguitar.com/classes/beginner-guitar-course-grade-one",
+      "lessons": [
+        {
+          "id": "g1u1l1",
+          "title": "The D chord",
+          "exercises": [
+            { "type": "learn_chord", "chord": "D",
+              "text": "D uses three fingers in a little triangle on the three thinnest strings. Strum only the four thinnest strings, starting from the open D string.\n\nPlay each string one at a time and listen. If one buzzes or sounds dead, adjust that finger before strumming again." },
+            { "type": "choice", "question": "How many strings do you strum for D?",
+              "options": ["4", "5", "6"], "answer": 0,
+              "explanation": "Start from the open D string, the fourth string from the thinnest." },
+            { "type": "find_diagram", "chord": "D", "options": ["D", "A"] },
+            { "type": "practice", "title": "Get D clean",
+              "text": "Form D, then pick each of the four strings one at a time. Lift your hand off, form it again, repeat. You're teaching your fingers where to land.", "seconds": 90 }
+          ]
+        },
+        {
+          "id": "g1u1l2",
+          "title": "The A chord",
+          "exercises": [
+            { "type": "learn_chord", "chord": "A",
+              "text": "A puts three fingers side by side at the second fret, on the D, G and B strings. They won't all fit right behind the fret, so angle them slightly. Strum five strings, starting from the open A string." },
+            { "type": "identify_chord", "chord": "A", "options": ["A", "D"] },
+            { "type": "find_diagram", "chord": "A", "options": ["A", "D"] },
+            { "type": "choice", "question": "Which string is the lowest one you strum for A?",
+              "options": ["The open A string", "The low E string", "The D string"], "answer": 0 },
+            { "type": "practice", "title": "Get A clean",
+              "text": "Form A, check every string one by one, then strum it. Lift off and repeat. Squeezed fingers are normal at first.", "seconds": 90 }
+          ]
+        },
+        {
+          "id": "g1u1l3",
+          "title": "Changing between D and A",
+          "exercises": [
+            { "type": "info", "title": "How to practise changes",
+              "text": "Changing chords smoothly is the real skill, not holding them. Move all fingers together as one shape, look for fingers that only need to slide, and go slowly. Clean and slow beats fast and messy: speed comes on its own." },
+            { "type": "identify_chord", "chord": "D", "options": ["D", "A"] },
+            { "type": "changes", "chords": ["D", "A"], "seconds": 60 },
+            { "type": "practice", "title": "Your first strumming",
+              "text": "Strum D four times with steady down strums, then switch to A and strum four times. Keep going. Don't stop the strumming to wait for your fingers; it's fine if the first strum after a change is messy.", "seconds": 120 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g1u2",
+      "grade": 1,
+      "title": "E and rhythm",
+      "description": "The E chord, counting, and steady down strums.",
+      "externalUrl": "https://www.justinguitar.com/classes/beginner-guitar-course-grade-one",
+      "lessons": [
+        {
+          "id": "g1u2l1",
+          "title": "The E chord",
+          "exercises": [
+            { "type": "learn_chord", "chord": "E",
+              "text": "E is a big, full chord: strum all six strings. Your first finger goes on the G string at the first fret, with fingers 2 and 3 on the A and D strings at the second fret." },
+            { "type": "choice", "question": "How many strings do you strum for E?",
+              "options": ["6", "5", "4"], "answer": 0 },
+            { "type": "identify_chord", "chord": "E", "options": ["E", "A", "D"] },
+            { "type": "find_diagram", "chord": "E", "options": ["E", "A", "D"] }
+          ]
+        },
+        {
+          "id": "g1u2l2",
+          "title": "Counting and down strums",
+          "exercises": [
+            { "type": "info", "title": "Count out loud",
+              "text": "Most songs are counted in groups of four: 1 2 3 4, 1 2 3 4. Each group is a bar. Strum once on every number with a down strum, and keep the counting even, like a clock ticking." },
+            { "type": "choice", "question": "With one down strum on every beat, how many strums are in a bar of four?",
+              "options": ["4", "8", "2"], "answer": 0 },
+            { "type": "practice", "title": "Count and strum E",
+              "text": "Strum E once per beat while counting 1 2 3 4 out loud. Keep the tempo slow and even. Counting out loud feels silly but it's the fastest way to good rhythm.", "seconds": 90 }
+          ]
+        },
+        {
+          "id": "g1u2l3",
+          "title": "Changes with E",
+          "exercises": [
+            { "type": "changes", "chords": ["A", "E"], "seconds": 60 },
+            { "type": "changes", "chords": ["D", "E"], "seconds": 60 },
+            { "type": "practice", "title": "A–D–E progression",
+              "text": "Play A, D, E, A with four down strums each, counting out loud. Loop it. That's the backbone of hundreds of songs.", "seconds": 120 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g1u3",
+      "grade": 1,
+      "title": "Minor chords",
+      "description": "Em and Am, up strums, and what a capo does.",
+      "externalUrl": "https://www.justinguitar.com/classes/beginner-guitar-course-grade-one",
+      "lessons": [
+        {
+          "id": "g1u3l1",
+          "title": "The Em chord",
+          "exercises": [
+            { "type": "learn_chord", "chord": "Em",
+              "text": "Em is one of the easiest chords: two fingers at the second fret on the A and D strings, and strum all six strings. Minor chords tend to sound darker or sadder than major ones." },
+            { "type": "choice", "question": "How do you turn an E chord into Em?",
+              "options": ["Lift the finger on the G string", "Add a finger on the B string", "Strum fewer strings"], "answer": 0,
+              "explanation": "E and Em are the same apart from the note on the G string." },
+            { "type": "identify_chord", "chord": "Em", "options": ["Em", "E", "A"] },
+            { "type": "changes", "chords": ["E", "Em"], "seconds": 60 }
+          ]
+        },
+        {
+          "id": "g1u3l2",
+          "title": "The Am chord",
+          "exercises": [
+            { "type": "learn_chord", "chord": "Am",
+              "text": "Am has the same shape as E, moved over by one string towards the floor. Strum five strings, from the open A string." },
+            { "type": "choice", "question": "Am uses the same finger shape as which chord?",
+              "options": ["E", "D", "A"], "answer": 0,
+              "explanation": "Take the E shape and move every finger one string thinner: that's Am." },
+            { "type": "identify_chord", "chord": "Am", "options": ["Am", "A", "Em"] },
+            { "type": "find_diagram", "chord": "Am", "options": ["Am", "E", "Em"] },
+            { "type": "changes", "chords": ["E", "Am"], "seconds": 60 }
+          ]
+        },
+        {
+          "id": "g1u3l3",
+          "title": "Up strums and the capo",
+          "exercises": [
+            { "type": "info", "title": "Down and up",
+              "text": "Count 1 and 2 and 3 and 4 and. Down strums land on the numbers; up strums land on the ands. Keep your hand moving down and up all the time like a pendulum, even when you don't hit the strings. Up strums are lighter and usually only catch the thinner strings." },
+            { "type": "choice", "question": "Counting \"1 and 2 and\", where do up strums go?",
+              "options": ["On the \"and\"s", "On the numbers", "Only on beat 1"], "answer": 0 },
+            { "type": "info", "title": "What a capo does",
+              "text": "A capo clamps across all strings at one fret. It raises the pitch of everything you play, so you can use the same easy shapes to play in a higher key, for example to match a singer." },
+            { "type": "choice", "question": "With a capo on, chord shapes…",
+              "options": ["Stay the same but sound higher", "Have to be relearned", "Sound lower"], "answer": 0 },
+            { "type": "changes", "chords": ["Em", "Am"], "seconds": 60 },
+            { "type": "practice", "title": "Down-up on Am",
+              "text": "Strum Am with constant down-up strums, counting 1 and 2 and 3 and 4 and. Keep it slow and even.", "seconds": 90 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g1u4",
+      "grade": 1,
+      "title": "Dm and the metronome",
+      "description": "Dm, playing in time with a metronome, and a strumming pattern.",
+      "externalUrl": "https://www.justinguitar.com/classes/beginner-guitar-course-grade-one",
+      "lessons": [
+        {
+          "id": "g1u4l1",
+          "title": "The Dm chord",
+          "exercises": [
+            { "type": "learn_chord", "chord": "Dm",
+              "text": "Dm is played on the same four strings as D: strum from the open D string. Your first finger goes on the thinnest string at the first fret." },
+            { "type": "choice", "question": "How many strings do you strum for Dm?",
+              "options": ["4", "5", "6"], "answer": 0 },
+            { "type": "identify_chord", "chord": "Dm", "options": ["Dm", "D", "Am"] },
+            { "type": "find_diagram", "chord": "Dm", "options": ["Dm", "D", "Am"] },
+            { "type": "changes", "chords": ["D", "Dm"], "seconds": 60 }
+          ]
+        },
+        {
+          "id": "g1u4l2",
+          "title": "The metronome and a pattern",
+          "exercises": [
+            { "type": "info", "title": "Why use a metronome",
+              "text": "A metronome clicks a steady beat. Playing with it shows you where you rush or slow down. Start slow, around 60 to 70 beats per minute, and only speed up once it feels easy." },
+            { "type": "info", "title": "A go-to strumming pattern",
+              "text": "Here is a pattern that fits a huge number of songs:\n\nDown, Down-Up, -Up, Down-Up\n\nCounted: 1, 2 and, (3) and, 4 and. Your hand keeps moving on beat 3 but misses the strings, then comes back up on the and." },
+            { "type": "choice", "question": "In this pattern, which beat has no strum?",
+              "options": ["Beat 3", "Beat 1", "Beat 4"], "answer": 0 },
+            { "type": "practice", "title": "Pattern on Am",
+              "text": "Set a metronome to about 60 BPM. Play the pattern on Am: 1, 2 and, (3) and, 4 and. Keep your hand moving the whole time.", "seconds": 120 }
+          ]
+        },
+        {
+          "id": "g1u4l3",
+          "title": "Stretches and changes",
+          "exercises": [
+            { "type": "practice", "title": "Finger stretch warm-up",
+              "text": "On the low E string, play frets 1, 2, 3, 4 with fingers 1, 2, 3, 4. Move to the next string and repeat, all the way across and back. Slowly. This builds strength and independence.", "seconds": 120 },
+            { "type": "changes", "chords": ["Dm", "Am"], "seconds": 60 },
+            { "type": "changes", "chords": ["A", "Dm"], "seconds": 60 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g1u5",
+      "grade": 1,
+      "title": "C and a bit of theory",
+      "description": "The C chord, the musical alphabet, and major vs minor.",
+      "externalUrl": "https://www.justinguitar.com/classes/beginner-guitar-course-grade-one",
+      "lessons": [
+        {
+          "id": "g1u5l1",
+          "title": "The C chord",
+          "exercises": [
+            { "type": "learn_chord", "chord": "C",
+              "text": "C spreads three fingers across three frets, like a staircase. Strum five strings from the A string. Arch your fingers so the open G string and the open high E ring out." },
+            { "type": "identify_chord", "chord": "C", "options": ["C", "Am", "A"] },
+            { "type": "find_diagram", "chord": "C", "options": ["C", "Am", "Dm"] },
+            { "type": "choice", "question": "C and Am share two fingers. Which finger moves?",
+              "options": ["Finger 3", "Finger 1", "Finger 2"], "answer": 0,
+              "explanation": "Fingers 1 and 2 stay put; finger 3 jumps between the A string (C) and the G string (Am)." },
+            { "type": "changes", "chords": ["C", "Am"], "seconds": 60 }
+          ]
+        },
+        {
+          "id": "g1u5l2",
+          "title": "A little theory",
+          "exercises": [
+            { "type": "info", "title": "The musical alphabet",
+              "text": "Music uses only seven letters: A B C D E F G. After G it starts again at A. Chords are named after these letters." },
+            { "type": "choice", "question": "Which note comes after G?",
+              "options": ["A", "H", "F"], "answer": 0 },
+            { "type": "info", "title": "Major and minor",
+              "text": "A chord with just a letter, like C, is major and tends to sound bright. A small m, like Am, means minor, which tends to sound darker." },
+            { "type": "choice", "question": "Dm is a…",
+              "options": ["Minor chord", "Major chord"], "answer": 0 },
+            { "type": "choice", "question": "Which of these is a major chord?",
+              "options": ["E", "Em", "Am"], "answer": 0 }
+          ]
+        },
+        {
+          "id": "g1u5l3",
+          "title": "Putting it together",
+          "exercises": [
+            { "type": "changes", "chords": ["C", "D"], "seconds": 60 },
+            { "type": "practice", "title": "C–Am–Dm–E",
+              "text": "Play C, Am, Dm, E using the strumming pattern from the last unit, one bar each. Loop it.", "seconds": 120 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g1u6",
+      "grade": 1,
+      "title": "The G chord",
+      "description": "The last of the eight essential chords.",
+      "externalUrl": "https://www.justinguitar.com/classes/beginner-guitar-course-grade-one",
+      "lessons": [
+        {
+          "id": "g1u6l1",
+          "title": "The G chord",
+          "exercises": [
+            { "type": "learn_chord", "chord": "G",
+              "text": "G is a wide chord: strum all six strings. Fingers 1 and 2 go on the two thickest strings, finger 3 on the thinnest. The four strings in the middle ring open." },
+            { "type": "identify_chord", "chord": "G", "options": ["G", "C", "E"] },
+            { "type": "find_diagram", "chord": "G", "options": ["G", "C", "Em"] },
+            { "type": "choice", "question": "How many open strings ring in this G?",
+              "options": ["3", "1", "6"], "answer": 0,
+              "explanation": "D, G and B ring open. The other three have fingers on them." }
+          ]
+        },
+        {
+          "id": "g1u6l2",
+          "title": "Changes with G",
+          "exercises": [
+            { "type": "changes", "chords": ["G", "C"], "seconds": 60 },
+            { "type": "changes", "chords": ["G", "D"], "seconds": 60 },
+            { "type": "changes", "chords": ["G", "Em"], "seconds": 60 },
+            { "type": "practice", "title": "G–C–D–G",
+              "text": "Play G, C, D, G with four down strums each, then try it with the strumming pattern.", "seconds": 120 }
+          ]
+        },
+        {
+          "id": "g1u6l3",
+          "title": "Eight chord review",
+          "exercises": [
+            { "type": "identify_chord", "chord": "Am", "options": ["Am", "C", "E"] },
+            { "type": "identify_chord", "chord": "Dm", "options": ["Dm", "D", "G"] },
+            { "type": "identify_chord", "chord": "G", "options": ["G", "Em", "E"] },
+            { "type": "identify_chord", "chord": "Em", "options": ["Em", "E", "Am"] },
+            { "type": "find_diagram", "chord": "C", "options": ["C", "G", "A"] },
+            { "type": "find_diagram", "chord": "D", "options": ["D", "Dm", "A"] },
+            { "type": "find_diagram", "chord": "E", "options": ["E", "Am", "Em"] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g1u7",
+      "grade": 1,
+      "title": "Consolidation",
+      "description": "Air changes, dynamics, and checking you're ready for Grade 2.",
+      "externalUrl": "https://www.justinguitar.com/classes/beginner-guitar-course-grade-one",
+      "lessons": [
+        {
+          "id": "g1u7l1",
+          "title": "Air changes",
+          "exercises": [
+            { "type": "info", "title": "Keep the rhythm going",
+              "text": "When a change is too slow, don't stop strumming. On the last strum before the change, lift your fingers and strum the open strings while your hand moves to the next chord. That open strum is called an air change. Listeners barely notice it; they always notice a stop." },
+            { "type": "choice", "question": "During an air change you…",
+              "options": ["Strum open strings while your fingers move", "Stop strumming until the chord is ready", "Skip the next chord"], "answer": 0 },
+            { "type": "practice", "title": "Air changes in a loop",
+              "text": "Play G, C, D, Em with four strums each. Make the fourth strum of every chord an air change.", "seconds": 120 }
+          ]
+        },
+        {
+          "id": "g1u7l2",
+          "title": "Dynamics",
+          "exercises": [
+            { "type": "info", "title": "Loud and soft",
+              "text": "Dynamics means how loudly or softly you play. Changing volume makes even simple chords sound musical: a quiet verse and a loud chorus is the oldest trick in the book." },
+            { "type": "choice", "question": "Dynamics is about…",
+              "options": ["Volume", "Speed", "Which chords you play"], "answer": 0 },
+            { "type": "practice", "title": "Quiet, then loud",
+              "text": "Play A, D, E, A four times through: the first two times very quietly, then gradually louder until the last time is big and loud.", "seconds": 120 }
+          ]
+        },
+        {
+          "id": "g1u7l3",
+          "title": "Grade 1 check",
+          "exercises": [
+            { "type": "info", "title": "Are you ready to move on?",
+              "text": "A good target before Grade 2: play all eight chords (A, D, E, Am, Em, Dm, C, G) from memory in any order, and get around 30 clean changes per minute between any two of them. Use the changes drills to see where you are." },
+            { "type": "identify_chord", "chord": "A", "options": ["A", "Am", "D"] },
+            { "type": "identify_chord", "chord": "C", "options": ["C", "G", "Am"] },
+            { "type": "find_diagram", "chord": "Dm", "options": ["Dm", "Am", "D"] },
+            { "type": "find_diagram", "chord": "G", "options": ["G", "E", "C"] },
+            { "type": "practice", "title": "All eight from memory",
+              "text": "Play all eight chords in a random order without looking anything up: A, D, E, Am, Em, Dm, C, G. Check each one string by string.", "seconds": 120 },
+            { "type": "changes", "chords": ["C", "G"], "seconds": 60 },
+            { "type": "changes", "chords": ["Am", "Dm"], "seconds": 60 }
+          ]
+        }
+      ]
+    }
+  ]
+}

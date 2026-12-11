@@ -12,6 +12,7 @@ import androidx.room.RoomDatabase
         DailyActivity::class,
         ChangeRecord::class,
         Achievement::class,
+        LessonCompletion::class,
     ],
     version = 1,
     exportSchema = true,

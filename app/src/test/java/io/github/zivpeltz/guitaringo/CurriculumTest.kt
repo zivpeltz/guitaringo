@@ -1,0 +1,70 @@
+package io.github.zivpeltz.guitaringo
+
+import io.github.zivpeltz.guitaringo.data.curriculum.CurriculumParser
+import io.github.zivpeltz.guitaringo.domain.ChordTheory
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/** Checks the real lesson JSON shipped in assets, so content mistakes fail the build. */
+class CurriculumTest {
+    private val dir = File("src/main/assets/curriculum")
+    private val curriculum = CurriculumParser.parse(
+        chordsJson = File(dir, "chords.json").readText(),
+        unitJsons = dir.listFiles { f -> f.name.startsWith("grade") && f.name.endsWith(".json") }!!
+            .sortedBy { it.name }
+            .map { it.readText() },
+    )
+
+    @Test
+    fun `curriculum content is valid`() {
+        val errors = CurriculumParser.validate(curriculum)
+        assertTrue(errors.joinToString("\n"), errors.isEmpty())
+    }
+
+    @Test
+    fun `grade 1 teaches the eight essential chords`() {
+        val learned = curriculum.units.filter { it.grade == 1 }
+            .flatMap { it.lessons }
+            .flatMap { it.exercises }
+            .filterIsInstance<io.github.zivpeltz.guitaringo.data.curriculum.Exercise.LearnChord>()
+            .map { it.chord }
+            .toSet()
+        assertEquals(setOf("A", "D", "E", "Am", "Em", "Dm", "C", "G"), learned)
+    }
+
+    @Test
+    fun `chord fingerings sound the right notes`() {
+        val expected = mapOf(
+            "A" to setOf("A", "C#", "E"),
+            "D" to setOf("D", "F#", "A"),
+            "E" to setOf("E", "G#", "B"),
+            "Am" to setOf("A", "C", "E"),
+            "Em" to setOf("E", "G", "B"),
+            "Dm" to setOf("D", "F", "A"),
+            "C" to setOf("C", "E", "G"),
+            "G" to setOf("G", "B", "D"),
+            "F" to setOf("F", "A", "C"),
+            "Bm" to setOf("B", "D", "F#"),
+            "Fmaj7" to setOf("F", "A", "C", "E"),
+            "Cadd9" to setOf("C", "E", "G", "D"),
+            "A7" to setOf("A", "C#", "E", "G"),
+            "D7" to setOf("D", "F#", "A", "C"),
+            "E7" to setOf("E", "G#", "B", "D"),
+            "G7" to setOf("G", "B", "D", "F"),
+            "C7" to setOf("C", "E", "A#"), // the open C7 shape leaves out the 5th (G)
+            "B7" to setOf("B", "D#", "F#", "A"),
+            "Asus2" to setOf("A", "B", "E"),
+            "Asus4" to setOf("A", "D", "E"),
+            "Dsus2" to setOf("D", "E", "A"),
+            "Dsus4" to setOf("D", "G", "A"),
+            "E5" to setOf("E", "B"),
+            "A5" to setOf("A", "E"),
+        )
+        assertEquals(expected.keys, curriculum.chords.keys)
+        expected.forEach { (id, notes) ->
+            assertEquals(id, notes, ChordTheory.noteNames(curriculum.chords.getValue(id)).toSet())
+        }
+    }
+}

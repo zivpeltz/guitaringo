@@ -17,12 +17,6 @@ import io.github.zivpeltz.guitaringo.ui.theme.GuitaringoTheme
 // Placeholders for Phase 1. Each gets replaced by a real screen in later phases (see PLAN.md).
 
 @Composable
-fun PathScreen() = Placeholder("🗺️", "Skill path", "Your units from first chord to barre chords. Coming in Phase 2–3.")
-
-@Composable
-fun PracticeScreen() = Placeholder("💪", "Practice", "Review old chords and drills. Coming in Phase 2.")
-
-@Composable
 fun TunerScreen() = Placeholder("🎤", "Tuner", "Mic-based tuner. Coming in Phase 4.")
 
 @Composable
@@ -43,4 +37,4 @@ private fun Placeholder(emoji: String, title: String, body: String) {
 
 @Preview(showBackground = true)
 @Composable
-private fun PathPreview() = GuitaringoTheme { PathScreen() }
+private fun TunerPreview() = GuitaringoTheme { TunerScreen() }

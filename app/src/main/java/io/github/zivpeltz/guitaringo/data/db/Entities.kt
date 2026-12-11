@@ -51,3 +51,14 @@ data class Achievement(
     @PrimaryKey val id: String,
     val unlockedAt: Long,
 )
+
+/** A finished lesson. Used for checkmarks on the path now and unlocking in Phase 3. */
+@Entity(tableName = "lesson_completion")
+data class LessonCompletion(
+    @PrimaryKey val lessonId: String,
+    val firstCompletedAt: Long,
+    val lastCompletedAt: Long,
+    val timesCompleted: Int,
+    /** Fewest mistakes in any run of the lesson. */
+    val bestMistakes: Int,
+)

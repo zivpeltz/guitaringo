@@ -48,19 +48,22 @@ Distribution: GitHub releases (APK) first; F-Droid / Play Store later (Phase 8).
 JustinGuitar's Beginner Course = 3 grades, ~23 modules, ~200 lessons. Grade 1 = the
 8 essential open chords + basic 8th-note strumming. Grade 1 "pass" bar: play the 8 chords
 from memory in any order, and ~30 clean changes/minute between any pair.
-Known anchors: Module 1 = "A & D chords + first song"; Module 7 = "Air changes, dynamics &
-consolidation". **Exact module list must be verified against justinguitar.com/begin at
-build time** (Phase 2 task) — below is the planned unit structure:
+Module titles confirmed via search results (2026-12-11; justinguitar.com and its forum block
+automated fetches): M1 A & D chords + first song · M2 Rhythm & chord changes + first riff (E) ·
+M3 Capo, minor chords & up strums (Em, Am) · M4 Metronome, stretches & a strum pattern (Dm) ·
+M5 Basic theory & strumming (C) · M6 **unverified**, assumed G · M7 Air changes, dynamics &
+consolidation. Grade 1 is built as units g1u0–g1u7 in `assets/curriculum/grade1.json`:
 
 | Unit | Skills | Practice types |
 |---|---|---|
-| 0. Setup | Parts of guitar, holding, tuning, reading chord boxes | Built-in tuner, diagram quiz |
-| 1. D & A | D, A chords; D↔A changes; first strum | Chord check (mic), 1-min changes |
-| 2. E | E chord; A/D/E changes | Chord check, changes, simple song |
-| 3. Em & Am | Minor chords | Major/minor ear quiz, changes |
-| 4. Dm, G, C | Remaining essential chords | Chord check, changes |
-| 5. Strumming | Down strums, 8th-note "D DU UDU" pattern, metronome | Rhythm tap/strum timing game |
-| 6. Consolidation | All 8 chords, air changes, dynamics | "Grade 1 exam" boss level |
+| 0. Getting started | Parts of guitar, string names, chord diagrams, tuning, posture | Quizzes, tuning timer |
+| 1. D and A (M1) | D, A; D↔A changes; first down strums | Learn, quizzes, 1-min changes |
+| 2. E and rhythm (M2) | E; counting; A/D/E changes | Changes, A–D–E progression |
+| 3. Minor chords (M3) | Em, Am; up strums; capo | Changes, down-up practice |
+| 4. Dm and metronome (M4) | Dm; metronome; D DU UDU pattern; finger stretches | Pattern practice, changes |
+| 5. C and theory (M5) | C; musical alphabet; major vs minor | Theory quizzes, changes |
+| 6. The G chord (M6?) | G; 8-chord review | Changes, review quiz |
+| 7. Consolidation (M7) | Air changes, dynamics, Grade 1 check | Practice, final quiz |
 | 7–12. Grade 2 | Fmaj7, Cadd9, power chords, Am/Em pentatonic intro, 16th strumming, Asus/Dsus | Note detection for riffs |
 | 13–18. Grade 3 | F barre, Bm barre, 12-bar blues, fingerstyle intro, more strum patterns | Barre chord check, blues shuffle |
 
@@ -140,10 +143,12 @@ assets/curriculum/  units.json, chords.json (fingerings + pitch classes), lesson
 **Phase 1 — Skeleton**: Gradle project, Compose, Hilt, Room, navigation, theme, bottom nav
 (Path / Practice / Tuner / Stats). Builds and runs on phone.
 
-**Phase 2 — Curriculum data**: verify module list from justinguitar.com/begin; write
-`chords.json` (8 essential + Grade 2/3 chords: frets, fingers, pitch classes) and Units 0–6
-lesson JSON; `ChordDiagram` composable; Learn card + Diagram quiz exercises. Lesson engine
-(queue, re-queue failures, finish screen with XP).
+**Phase 2 — Curriculum data** ✅: `chords.json` (24 chords, Grade 1–3), Grade 1 lessons
+(8 units, 24 lessons), `ChordDiagram` composable, exercise types info / learn_chord / choice /
+identify_chord / find_diagram / practice (timer) / changes (manual count, saves personal
+best). Lesson engine re-queues misses, finish screen shows XP. Path tab lists units with
+checkmarks; Chords tab is a chord library. Unit tests validate all lesson JSON and check
+every fingering's notes. Nothing is locked yet (Phase 3).
 
 **Phase 3 — Gamification**: XP, daily goal, streak + freezes, skill path UI with locks/crowns,
 mastery decay, achievements, stats screen, reminder notifications. *After this phase the app
@@ -181,11 +186,14 @@ translations.
 - Android SDK at `~/Android/Sdk` (has platform-tools; no cmdline-tools). AGP downloads missing
   platforms itself. `local.properties` (gitignored) points to it.
 - APK output: `app/build/outputs/apk/debug/app-debug.apk`.
+- Tests: `./gradlew testDebugUnitTest` (lesson engine, curriculum JSON validation, chord notes).
+- Emulator: the existing AVD `Neviim_Test` points at a missing android-34 image; a scratch AVD
+  on android-36.1 crashed (exit 139) headless. Test on the phone instead.
 - Phone with USB debugging enabled (`adb devices` shows it).
 
 ## 9. Progress checklist
 - [x] Phase 1 — Skeleton (2026-12-10: theme, 4-tab nav, Room DB, DataStore settings, launcher icon)
-- [ ] Phase 2 — Curriculum data + basic exercises
+- [x] Phase 2 — Curriculum data + basic exercises (2026-12-11; not yet tested on a device)
 - [ ] Phase 3 — Gamification (usable MVP)
 - [ ] Phase 4 — Tuner / pitch detection
 - [ ] Phase 5 — Chord check

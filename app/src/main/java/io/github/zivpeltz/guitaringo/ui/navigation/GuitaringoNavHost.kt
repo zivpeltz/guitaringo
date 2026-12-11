@@ -3,7 +3,7 @@ package io.github.zivpeltz.guitaringo.ui.navigation
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material3.Icon
@@ -21,8 +21,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import io.github.zivpeltz.guitaringo.ui.screens.PathScreen
-import io.github.zivpeltz.guitaringo.ui.screens.PracticeScreen
+import androidx.navigation.toRoute
+import io.github.zivpeltz.guitaringo.ui.lesson.LessonScreen
+import io.github.zivpeltz.guitaringo.ui.library.ChordLibraryScreen
+import io.github.zivpeltz.guitaringo.ui.path.PathScreen
 import io.github.zivpeltz.guitaringo.ui.screens.StatsScreen
 import io.github.zivpeltz.guitaringo.ui.screens.TunerScreen
 import kotlinx.serialization.Serializable
@@ -31,12 +33,13 @@ import kotlinx.serialization.Serializable
 @Serializable object PracticeRoute
 @Serializable object TunerRoute
 @Serializable object StatsRoute
+@Serializable data class LessonRoute(val lessonId: String)
 
 private data class Tab(val route: Any, val label: String, val icon: ImageVector)
 
 private val tabs = listOf(
     Tab(PathRoute, "Path", Icons.Filled.Route),
-    Tab(PracticeRoute, "Practice", Icons.Filled.FitnessCenter),
+    Tab(PracticeRoute, "Chords", Icons.Filled.LibraryMusic),
     Tab(TunerRoute, "Tuner", Icons.Filled.GraphicEq),
     Tab(StatsRoute, "Stats", Icons.Filled.BarChart),
 )
@@ -49,6 +52,8 @@ fun GuitaringoNavHost() {
 
     Scaffold(
         bottomBar = {
+            // Lessons are full screen, like a focused practice session.
+            if (destination?.hasRoute(LessonRoute::class) == true) return@Scaffold
             NavigationBar {
                 tabs.forEach { tab ->
                     NavigationBarItem(
@@ -74,8 +79,11 @@ fun GuitaringoNavHost() {
             startDestination = PathRoute,
             modifier = Modifier.padding(padding),
         ) {
-            composable<PathRoute> { PathScreen() }
-            composable<PracticeRoute> { PracticeScreen() }
+            composable<PathRoute> { PathScreen(onOpenLesson = { navController.navigate(LessonRoute(it)) }) }
+            composable<PracticeRoute> { ChordLibraryScreen() }
+            composable<LessonRoute> { entry ->
+                LessonScreen(entry.toRoute<LessonRoute>().lessonId, onClose = { navController.popBackStack() })
+            }
             composable<TunerRoute> { TunerScreen() }
             composable<StatsRoute> { StatsScreen() }
         }

@@ -16,7 +16,19 @@ interface ProgressDao {
     suspend fun upsertUnit(unit: UnitProgress)
 
     @Insert
-    suspend fun insertResult(result: ExerciseResult)
+    suspend fun insertResults(results: List<ExerciseResult>)
+
+    @Query("SELECT * FROM lesson_completion")
+    fun observeCompletions(): Flow<List<LessonCompletion>>
+
+    @Query("SELECT * FROM lesson_completion WHERE lessonId = :lessonId")
+    suspend fun getCompletion(lessonId: String): LessonCompletion?
+
+    @Upsert
+    suspend fun upsertCompletion(completion: LessonCompletion)
+
+    @Query("SELECT * FROM change_record WHERE chordA = :chordA AND chordB = :chordB")
+    suspend fun getChangeRecord(chordA: String, chordB: String): ChangeRecord?
 
     @Query("SELECT * FROM daily_activity ORDER BY date DESC")
     fun observeDays(): Flow<List<DailyActivity>>
