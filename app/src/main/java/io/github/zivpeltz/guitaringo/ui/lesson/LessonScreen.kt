@@ -1,5 +1,16 @@
 package io.github.zivpeltz.guitaringo.ui.lesson
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.remember
+import io.github.zivpeltz.guitaringo.ui.components.ChunkyButton
+import io.github.zivpeltz.guitaringo.ui.components.FunCard
+import io.github.zivpeltz.guitaringo.ui.components.Pill
+import io.github.zivpeltz.guitaringo.ui.components.Pip
+import io.github.zivpeltz.guitaringo.ui.components.PipMood
+import io.github.zivpeltz.guitaringo.ui.components.ProgressPill
+import io.github.zivpeltz.guitaringo.ui.components.StatBubble
+import io.github.zivpeltz.guitaringo.ui.theme.Fun
 import androidx.compose.runtime.getValue
 import io.github.zivpeltz.guitaringo.ui.components.rememberFeedback
 import io.github.zivpeltz.guitaringo.ui.components.Confetti
@@ -60,24 +71,20 @@ fun LessonScreen(lessonId: String, onClose: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = "Close lesson") }
-                val progress by animateFloatAsState(ui.progress, label = "lesson progress")
-                LinearProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier.weight(1f).height(10.dp).padding(end = 12.dp),
-                )
+                ProgressPill(ui.progress, Modifier.weight(1f).padding(end = 12.dp))
             }
             if (ui.isRetry) {
-                Text(
-                    "Let's try this one again",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(horizontal = 24.dp),
+                Pill(
+                    "↻ LET'S TRY THIS ONE AGAIN",
+                    Fun.colors.badContainer,
+                    Fun.colors.badInk,
+                    Modifier.padding(horizontal = 24.dp),
                 )
             }
             // Keying on step resets each exercise's remembered state (selection, timers).
             key(ui.step) {
                 Box(Modifier.weight(1f)) {
-                    ExerciseContent(ui.exercise, vm)
+                    ExerciseContent(ui.exercise, ui.inARow, vm)
                 }
             }
         }
@@ -85,14 +92,14 @@ fun LessonScreen(lessonId: String, onClose: () -> Unit) {
 }
 
 @Composable
-private fun ExerciseContent(exercise: Exercise, vm: LessonViewModel) {
+private fun ExerciseContent(exercise: Exercise, inARow: Int, vm: LessonViewModel) {
     val chords = vm.chords
     when (exercise) {
         is Exercise.Info -> InfoExercise(exercise) { vm.submit(true) }
         is Exercise.LearnChord -> LearnChordExercise(exercise, chords) { vm.submit(true) }
-        is Exercise.Choice -> ChoiceExercise(exercise) { vm.submit(it) }
-        is Exercise.IdentifyChord -> IdentifyChordExercise(exercise, chords) { vm.submit(it) }
-        is Exercise.FindDiagram -> FindDiagramExercise(exercise, chords) { vm.submit(it) }
+        is Exercise.Choice -> ChoiceExercise(exercise, inARow) { vm.submit(it) }
+        is Exercise.IdentifyChord -> IdentifyChordExercise(exercise, chords, inARow) { vm.submit(it) }
+        is Exercise.FindDiagram -> FindDiagramExercise(exercise, chords, inARow) { vm.submit(it) }
         is Exercise.Practice -> PracticeExercise(exercise) { vm.submit(true) }
         is Exercise.StrumAlong -> StrumAlongExercise(exercise, chords, onDone = { vm.submitRhythm(it) }, onSkip = { vm.skip() })
         is Exercise.PlayNotes -> PlayNotesExercise(exercise, onDone = { vm.submit(true) }, onSkip = { vm.skip() })
@@ -122,82 +129,71 @@ private fun FinishedScreen(ui: LessonUi.Finished, onClose: () -> Unit) {
             feedback.celebrate()
         }
     }
+    // XP counts up from zero.
+    val reduce = Fun.reduceMotion
+    val shownXp = remember { Animatable(if (reduce) ui.xp.toFloat() else 0f) }
+    LaunchedEffect(ui.xp) { shownXp.animateTo(ui.xp.toFloat(), tween(if (reduce) 0 else 900)) }
+    val f = Fun.colors
     Box(Modifier.fillMaxSize()) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        val emoji = when {
-            ui.exam && ui.passed -> "🏆"
-            ui.exam -> "📝"
-            perfect -> "🎉"
-            else -> "🎸"
-        }
-        Text(emoji, style = MaterialTheme.typography.displayLarge)
-        Text(ui.headline, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        if (ui.exam && !ui.passed) {
-            Text(
-                "You made ${ui.mistakes} mistakes; the exam needs ${Lesson.MAX_EXAM_MISTAKES} or fewer. " +
-                    "Go over the lessons that tripped you up, then try again. Your XP still counts.",
-                style = MaterialTheme.typography.bodyLarge,
-                textAlign = TextAlign.Center,
-            )
-        }
-        Text(
-            "+${ui.xp} XP",
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.Bold,
-        )
-        if (ui.gradable > 0) {
-            val text = if (ui.mistakes == 0) "Perfect: no mistakes" else
-                "${ui.gradable - ui.mistakes} of ${ui.gradable} right first time"
-            Text(text, style = MaterialTheme.typography.bodyLarge)
-        }
-        ui.day?.let { day ->
-            val streak = "${day.streak} ${if (day.streak == 1) "day" else "days"}"
-            if (day.goalJustMet) {
-                Text(
-                    "🔥 Daily goal done! Streak: $streak",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                )
-            } else if (day.todaySeconds >= day.goalSeconds) {
-                Text("🔥 Goal already met today · $streak streak", style = MaterialTheme.typography.bodyLarge)
-            } else {
-                val done = (day.todaySeconds / 60).coerceAtMost(day.goalSeconds / 60)
-                Text("Today: $done of ${day.goalSeconds / 60} minutes", style = MaterialTheme.typography.bodyLarge)
-                LinearProgressIndicator(
-                    progress = { (day.todaySeconds.toFloat() / day.goalSeconds).coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth().height(8.dp),
-                )
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            val mood = when {
+                !ui.passed -> PipMood.Thinking
+                perfect || (ui.exam && ui.passed) -> PipMood.Cheer
+                else -> PipMood.Happy
             }
-        }
-        ui.personalBests.forEach {
-            Text("🏆 New best! $it", textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
-        }
-        ui.newAchievements.forEach {
-            Surface(
-                color = MaterialTheme.colorScheme.secondaryContainer,
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(it.emoji, style = MaterialTheme.typography.headlineMedium)
-                    Column(Modifier.padding(start = 12.dp)) {
-                        Text("Achievement unlocked: ${it.title}", fontWeight = FontWeight.Bold)
-                        Text(it.description, style = MaterialTheme.typography.bodyMedium)
+            Box(contentAlignment = Alignment.TopEnd) {
+                Pip(mood, size = 132.dp)
+                if (ui.exam && ui.passed) Text("🏆", style = MaterialTheme.typography.displaySmall)
+            }
+            Text(ui.headline, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+            ui.note?.let {
+                Text(it, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                StatBubble("⚡", "+${shownXp.value.toInt()}", "XP", f.sun, Modifier.weight(1f), labelColor = f.sunInk)
+                if (ui.gradable > 0) {
+                    val pct = (ui.gradable - ui.mistakes).coerceAtLeast(0) * 100 / ui.gradable
+                    StatBubble("🎯", "$pct%", if (perfect) "Perfect" else "Accuracy", f.good, Modifier.weight(1f))
+                }
+                ui.day?.let { day ->
+                    StatBubble("🔥", "${day.streak}", if (day.streak == 1) "Day" else "Days", MaterialTheme.colorScheme.primary, Modifier.weight(1f))
+                }
+            }
+            ui.day?.let { day ->
+                FunCard(spacing = 8.dp) {
+                    when {
+                        day.goalJustMet -> Text("🔥 Daily goal done! Streak safe for today.", style = MaterialTheme.typography.titleMedium)
+                        day.todaySeconds >= day.goalSeconds -> Text("Goal already met today. Bonus practice!", style = MaterialTheme.typography.titleMedium)
+                        else -> {
+                            val done = (day.todaySeconds / 60).coerceAtMost(day.goalSeconds / 60)
+                            Text("Today: $done of ${day.goalSeconds / 60} minutes", style = MaterialTheme.typography.titleMedium)
+                        }
+                    }
+                    ProgressPill((day.todaySeconds.toFloat() / day.goalSeconds).coerceIn(0f, 1f), color = f.sun)
+                }
+            }
+            ui.personalBests.forEach {
+                Text("🏅 New best! $it", textAlign = TextAlign.Center, style = MaterialTheme.typography.titleSmall)
+            }
+            ui.newAchievements.forEach {
+                FunCard(color = MaterialTheme.colorScheme.tertiaryContainer, border = MaterialTheme.colorScheme.tertiary, lip = MaterialTheme.colorScheme.tertiary) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(it.emoji, style = MaterialTheme.typography.headlineLarge)
+                        Column(Modifier.padding(start = 12.dp)) {
+                            Text("Achievement unlocked!", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary)
+                            Text(it.title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onTertiaryContainer)
+                            Text(it.description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onTertiaryContainer)
+                        }
                     }
                 }
             }
+            Spacer(Modifier.height(4.dp))
+            ChunkyButton("Continue", onClick = onClose)
         }
-        Spacer(Modifier.height(8.dp))
-        Button(onClick = onClose, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-            Text("Continue")
-        }
-    }
         if (celebrated) Confetti()
     }
 }

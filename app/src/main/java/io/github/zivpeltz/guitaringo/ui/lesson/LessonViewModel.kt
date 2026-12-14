@@ -28,6 +28,8 @@ sealed interface LessonSource {
     data class CurriculumLesson(val id: String) : LessonSource
     data class Review(val unitId: String?) : LessonSource
     data class ChangesDrill(val a: String, val b: String) : LessonSource
+    /** A quick check that, if passed, skips everything before [lessonId]. */
+    data class Placement(val lessonId: String) : LessonSource
 
     companion object {
         fun parse(id: String): LessonSource {
@@ -35,12 +37,14 @@ sealed interface LessonSource {
             return when {
                 parts[0] == "review" -> Review(parts.getOrNull(1))
                 parts[0] == "changes" && parts.size == 3 -> ChangesDrill(parts[1], parts[2])
+                parts[0] == "placement" && parts.size == 2 -> Placement(parts[1])
                 else -> CurriculumLesson(id)
             }
         }
 
         fun review(unitId: String? = null) = if (unitId == null) "review" else "review:$unitId"
         fun changes(a: String, b: String) = "changes:$a:$b"
+        fun placement(lessonId: String) = "placement:$lessonId"
     }
 }
 
@@ -54,6 +58,8 @@ sealed interface LessonUi {
         val step: Int,
         val progress: Float,
         val isRetry: Boolean,
+        /** Gradable answers right in a row so far (before the current one). */
+        val inARow: Int = 0,
     ) : LessonUi
     data class Finished(
         /** "Lesson complete!", "Review complete!" or "Drill complete!" */
@@ -68,6 +74,8 @@ sealed interface LessonUi {
         val exam: Boolean = false,
         /** For exams: false if there were too many mistakes to pass. */
         val passed: Boolean = true,
+        /** An extra line under the headline (why an exam wasn't passed, where a quick check took you). */
+        val note: String? = null,
     ) : LessonUi
 }
 
@@ -136,6 +144,17 @@ class LessonViewModel(
                 origins = items.map { Origin("${it.lessonId}#${it.index}", it.unitId) }
                 return items.map { it.exercise }
             }
+            is LessonSource.Placement -> {
+                val items = ReviewBuilder.placement(c.units, s.lessonId)
+                if (items.size < 4) {
+                    ui = LessonUi.Error("There isn't enough before this lesson for a quick check. Skip from the path instead.")
+                    return null
+                }
+                exam = true
+                title = "Quick check"
+                origins = items.map { Origin("${it.lessonId}#${it.index}", null) }
+                return items.map { it.exercise }
+            }
             is LessonSource.ChangesDrill -> {
                 if (s.a !in c.chords || s.b !in c.chords || s.a == s.b) {
                     ui = LessonUi.Error("Pick two different chords.")
@@ -151,6 +170,8 @@ class LessonViewModel(
     /** Skip a practice step: moves on without XP for it. */
     fun skip() = submit(correct = false, score = 0, skipped = true)
 
+    private var inARow = 0
+
     fun submit(correct: Boolean, score: Int = if (correct) 1 else 0, skipped: Boolean = false) {
         val e = engine ?: return
         val index = e.currentIndex ?: return
@@ -163,6 +184,7 @@ class LessonViewModel(
             durationSec = ((now - exerciseStartedAt) / 1000).toInt(),
         )
         exerciseStartedAt = now
+        if (e.current?.gradable == true && !skipped) inARow = if (correct) inARow + 1 else 0
         e.submit(correct, skipped)
         if (e.isFinished) finish(e) else publish()
     }
@@ -198,7 +220,7 @@ class LessonViewModel(
     private fun publish() {
         val e = engine ?: return
         val ex = e.current ?: return
-        ui = LessonUi.Active(title, ex, e.step, e.progress, e.isRetry)
+        ui = LessonUi.Active(title, ex, e.step, e.progress, e.isRetry, inARow)
     }
 
     private fun finish(e: LessonEngine) {
@@ -206,14 +228,26 @@ class LessonViewModel(
         // Cap time per lesson so a lesson left open overnight doesn't count as practice.
         val seconds = ((System.currentTimeMillis() - startedAt) / 1000).toInt().coerceAtMost(30 * 60)
         val passed = !exam || e.mistakes <= Lesson.MAX_EXAM_MISTAKES
+        val placement = source as? LessonSource.Placement
+        val target = placement?.let { curriculum.unitOfLesson(it.lessonId) }
         val headline = when {
+            placement != null && passed -> "You can skip ahead!"
+            placement != null -> "Not quite yet"
             exam && passed -> "Exam passed!"
             exam -> "Not passed yet"
             source is LessonSource.CurriculumLesson -> "Lesson complete!"
             source is LessonSource.Review -> "Review complete!"
             else -> "Drill complete!"
         }
-        val summary = LessonUi.Finished(headline, xp, e.mistakes, e.gradableCount, exam = exam, passed = passed)
+        val note = when {
+            placement != null && passed -> "Everything before it is marked as skipped. Welcome to “${target?.title}”!"
+            placement != null -> "You made ${e.mistakes} mistakes; skipping needs ${Lesson.MAX_EXAM_MISTAKES} or fewer. " +
+                "Try the lessons before it, or skip anyway from the path."
+            exam && !passed -> "You made ${e.mistakes} mistakes; the exam needs ${Lesson.MAX_EXAM_MISTAKES} or fewer. " +
+                "Go over the lessons that tripped you up, then try again. Your XP still counts."
+            else -> null
+        }
+        val summary = LessonUi.Finished(headline, xp, e.mistakes, e.gradableCount, exam = exam, passed = passed, note = note)
         ui = summary
         // A failed exam still earns XP and practice time, but doesn't count as done.
         val completedLesson = (source as? LessonSource.CurriculumLesson)?.id?.takeIf { passed }
@@ -222,6 +256,7 @@ class LessonViewModel(
         // appScope, not viewModelScope: the save must finish even if the screen is closed at once.
         container.appScope.launch {
             saves.joinAll() // changes records decide which personal bests to show
+            if (placement != null && passed) progress.skipTo(curriculum, placement.lessonId)
             val settings = container.settings.current()
             val outcome = progress.recordLesson(
                 completedLesson, unitIds, results.toList(), xp, seconds, e.mistakes, settings.goalSeconds,

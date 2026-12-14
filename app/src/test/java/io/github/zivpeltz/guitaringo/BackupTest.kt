@@ -1,5 +1,6 @@
 package io.github.zivpeltz.guitaringo
 
+import io.github.zivpeltz.guitaringo.data.db.MySong
 import io.github.zivpeltz.guitaringo.data.backup.Backup
 import io.github.zivpeltz.guitaringo.data.backup.BackupCodec
 import io.github.zivpeltz.guitaringo.data.db.Achievement
@@ -26,7 +27,8 @@ class BackupTest {
         days = listOf(DailyActivity("2026-12-10", 900, 40, goalMet = true), DailyActivity("2026-12-11", frozen = true)),
         changeRecords = listOf(ChangeRecord("A", "D", 31, "2026-12-10")),
         achievements = listOf(Achievement("first_lesson", 5)),
-        completions = listOf(LessonCompletion("g1u0l1", 1, 3, 2, 0)),
+        completions = listOf(LessonCompletion("g1u0l1", 1, 3, 2, 0), LessonCompletion("g1u0l2", 4, 4, 0, 0, skipped = true)),
+        mySongs = listOf(MySong(3, "Campfire tune", 90, 3, "G | C | D | G", 1_800_000_000_000)),
     )
 
     @Test
@@ -34,7 +36,8 @@ class BackupTest {
         val text = BackupCodec.encode(backup)
         assertEquals(backup, BackupCodec.decode(text))
         assertTrue(text.contains("\"app\": \"Guitaringo\""))
-        assertEquals("1 lesson, 40 XP, 1 day with the goal met", backup.summary)
+        assertTrue(text.contains("\"version\": 2"))
+        assertEquals("1 lesson, 40 XP, 1 day with the goal met, 1 song of your own", backup.summary)
     }
 
     @Test

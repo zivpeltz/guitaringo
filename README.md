@@ -10,7 +10,9 @@ and uses your phone's microphone to check that you actually played the chord.
 > for the roadmap.
 
 ## Features
+- 🎸 Pip, a friendly guitar-pick mascot, and a warm, playful look (light and dark)
 - 🔥 Daily goals, streaks, streak freezes, XP, levels and achievements
+- ⏭️ Already play a bit? Start further along, or take a quick check to jump ahead
 - 🗺️ A skill path through three beginner grades (66 short lessons): chords up to
   F and Bm, the pentatonic scale, power chords, the blues, fingerstyle, keys and more, with an
   exam at the end of each grade
@@ -18,7 +20,8 @@ and uses your phone's microphone to check that you actually played the chord.
   to fix, scales and riffs shown as tab that follow you note by note, a strum counter for
   one-minute changes, and timing feedback when strumming along
 - 🥁 A metronome with accents and tap tempo
-- 🎵 Play-along songs: traditional and public-domain chord progressions with a scrolling chart
+- 🎵 35 play-along songs: traditional and public-domain chord progressions with strumming
+  patterns ([where they come from](SONGS.md)), plus your own chord charts
 - ⏱️ One-minute chord-change drills with personal bests, and a free-practice timer
 - 🧠 Mixed reviews that favour what you haven't practised lately
 - 🔔 An optional daily reminder, sound effects and vibration (each can be turned off)
@@ -46,6 +49,12 @@ mentioned only for reference.
   It is not a substitute for a qualified teacher. Take breaks and stop if you feel pain.
   The authors are not responsible for any injury, damage or loss.
 
+## Test builds
+Every push to `main` runs the tests and publishes a test APK as a GitHub
+[pre-release](https://github.com/zivpeltz/guitaringo/releases). To get them automatically on
+Android, add this repository to [Obtainium](https://github.com/ImranR98/Obtainium) with
+"Include prereleases" on. Test builds can have rough edges.
+
 ## Building
 Requires a full JDK 17+ (with `javac`) and the Android SDK.
 
@@ -53,6 +62,10 @@ Requires a full JDK 17+ (with `javac`) and the Android SDK.
 ./gradlew assembleDebug          # set JAVA_HOME if your default Java has no javac
 adb install app/build/outputs/apk/debug/app-debug.apk
 ```
+
+Fonts: [Fredoka](https://fonts.google.com/specimen/Fredoka) and
+[Nunito](https://fonts.google.com/specimen/Nunito), both under the SIL Open Font License 1.1
+(texts in `app/src/main/assets/licenses`).
 
 ## Contributing
 Lessons will be plain JSON files, so you can contribute content without writing Kotlin.

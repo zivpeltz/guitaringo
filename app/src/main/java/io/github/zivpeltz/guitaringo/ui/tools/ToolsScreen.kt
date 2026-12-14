@@ -1,5 +1,6 @@
 package io.github.zivpeltz.guitaringo.ui.tools
 
+import io.github.zivpeltz.guitaringo.ui.components.ChipRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,17 +31,8 @@ fun ToolsScreen() {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Tools", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        val tools = listOf("Tuner", "Metronome")
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            tools.forEachIndexed { i, label ->
-                SegmentedButton(
-                    selected = tool == i,
-                    onClick = { tool = i },
-                    shape = SegmentedButtonDefaults.itemShape(i, tools.size),
-                ) { Text(label) }
-            }
-        }
+        Text("Tools", style = MaterialTheme.typography.headlineMedium)
+        ChipRow(listOf(0 to "🎚️ Tuner", 1 to "🥁 Metronome"), tool, { tool = it })
         if (tool == 0) {
             Text("Standard tuning: E A D G B E, thickest to thinnest. Pluck one string and let it ring.", style = MaterialTheme.typography.bodyMedium)
             TunerPanel()

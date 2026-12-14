@@ -1,5 +1,6 @@
 package io.github.zivpeltz.guitaringo.domain
 
+import io.github.zivpeltz.guitaringo.data.curriculum.CourseUnit
 import io.github.zivpeltz.guitaringo.data.curriculum.Exercise
 import kotlin.random.Random
 
@@ -38,6 +39,27 @@ object ReviewBuilder {
         val drill = sample(weighted.filter { it.first.exercise is Exercise.Changes }, 1, random)
         return quizzes + check + drill
     }
+
+    /**
+     * A quick check before jumping to [targetLessonId]: [PLACEMENT_ITEMS] quiz questions from the
+     * lessons that would be skipped, leaning towards the most recent ones.
+     */
+    fun placement(units: List<CourseUnit>, targetLessonId: String, random: Random = Random.Default): List<ReviewItem> {
+        val before = mutableListOf<Pair<ReviewItem, Double>>()
+        var position = 0
+        loop@ for (unit in units) {
+            for (lesson in unit.lessons) {
+                if (lesson.id == targetLessonId) break@loop
+                position++
+                lesson.exercises.forEachIndexed { i, e ->
+                    if (e.gradable) before += ReviewItem(e, lesson.id, i, unit.id) to position.toDouble()
+                }
+            }
+        }
+        return sample(before, PLACEMENT_ITEMS, random)
+    }
+
+    const val PLACEMENT_ITEMS = 8
 
     /** Weighted sampling without replacement. */
     private fun <T> sample(items: List<Pair<T, Double>>, count: Int, random: Random): List<T> {

@@ -1,5 +1,7 @@
 package io.github.zivpeltz.guitaringo.ui.settings
 
+import io.github.zivpeltz.guitaringo.ui.components.ChunkyOutlineButton
+import io.github.zivpeltz.guitaringo.ui.components.FunCard
 import java.time.LocalDate
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
@@ -46,7 +48,7 @@ import io.github.zivpeltz.guitaringo.ui.appContainer
 import kotlinx.coroutines.launch
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onOpenMicTest: () -> Unit, onOpenGallery: () -> Unit) {
     val container = appContainer()
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
@@ -100,7 +102,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
-            Text("Settings", style = MaterialTheme.typography.titleLarge)
+            Text("Settings", style = MaterialTheme.typography.headlineSmall)
         }
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
@@ -159,6 +161,22 @@ fun SettingsScreen(onBack: () -> Unit) {
                     )
                 }
             }
+            SettingsCard("Look and feel") {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Reduce motion")
+                        Text(
+                            "Keeps Pip, the flame and the path still. Also on when Android's animations are off.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = s.reduceMotion,
+                        onCheckedChange = { scope.launch { container.settings.setReduceMotion(it) } },
+                    )
+                }
+            }
             SettingsCard("Backup") {
                 Text(
                     "Your progress lives only on this phone. Save it to a file (for example in Google Drive or Downloads) " +
@@ -166,18 +184,23 @@ fun SettingsScreen(onBack: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = {
+                    ChunkyOutlineButton("Save to file", modifier = Modifier.weight(1f), onClick = {
                         backupMessage = null
                         exportLauncher.launch("guitaringo-backup-${LocalDate.now()}.json")
-                    }) { Text("Save to file") }
-                    OutlinedButton(onClick = {
+                    })
+                    ChunkyOutlineButton("Restore", modifier = Modifier.weight(1f), onClick = {
                         backupMessage = null
                         importLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/plain"))
-                    }) { Text("Restore") }
+                    })
                 }
                 backupMessage?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             }
             SettingsCard("Microphone") {
+                Text(
+                    "Check what the app hears from your guitar: level, notes, chord and strums.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                ChunkyOutlineButton("Test the microphone", onClick = onOpenMicTest, leading = "🎤")
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Save chord-check recordings for debugging", modifier = Modifier.weight(1f))
                     Switch(
@@ -197,7 +220,14 @@ fun SettingsScreen(onBack: () -> Unit) {
                 Text(About.DISCLAIMER, style = MaterialTheme.typography.bodySmall)
                 Text(About.PRIVACY, style = MaterialTheme.typography.bodySmall)
                 Text(About.SAFETY, style = MaterialTheme.typography.bodySmall)
+                Text(
+                    "Fonts: Fredoka and Nunito, used under the SIL Open Font License 1.1 (licence texts are inside the app).",
+                    style = MaterialTheme.typography.bodySmall,
+                )
                 TextButton(onClick = { uriHandler.openUri(About.REPO_URL) }) { Text("Source code on GitHub") }
+                TextButton(onClick = { uriHandler.openUri(About.REPO_URL + "/blob/main/SONGS.md") }) { Text("Where the songs come from") }
+                val debuggable = remember { context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0 }
+                if (debuggable) TextButton(onClick = onOpenGallery) { Text("Design gallery (test builds only)") }
             }
         }
     }
@@ -241,10 +271,8 @@ fun SettingsScreen(onBack: () -> Unit) {
 
 @Composable
 private fun SettingsCard(title: String, content: @Composable () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            content()
-        }
+    FunCard(spacing = 8.dp) {
+        Text(title, style = MaterialTheme.typography.titleMedium)
+        content()
     }
 }

@@ -1,5 +1,10 @@
 package io.github.zivpeltz.guitaringo.ui.settings
 
+import io.github.zivpeltz.guitaringo.ui.components.ChunkyButton
+import io.github.zivpeltz.guitaringo.ui.components.FunCard
+import io.github.zivpeltz.guitaringo.ui.components.SpeechBubble
+import io.github.zivpeltz.guitaringo.ui.components.PipMood
+import io.github.zivpeltz.guitaringo.ui.components.Pip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -46,36 +51,36 @@ fun WelcomeScreen() {
         Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("🎸", style = MaterialTheme.typography.displayLarge)
-        Text("Welcome to Guitaringo", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Pip(PipMood.Cheer, size = 92.dp)
+            SpeechBubble("Hi, I'm Pip! Let's make guitar a daily habit.", Modifier.weight(1f))
+        }
+        Text("Welcome to Guitaringo", style = MaterialTheme.typography.headlineMedium)
         Text(
-            "Learn guitar a little every day: short lessons, one-minute chord drills, and a streak to keep you coming back.",
+            "Short lessons, one-minute chord drills, songs to play along with, and a streak to keep you coming back.",
             style = MaterialTheme.typography.bodyLarge,
         )
-        Text("Daily goal", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        GoalPicker(goal) { goal = it }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Remind me at ${formatTime(19, 0)} if I haven't practised", modifier = Modifier.weight(1f))
-            Switch(checked = reminder, onCheckedChange = { on -> if (on) askPermission() else reminder = false })
-        }
-        Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.medium) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Please note", fontWeight = FontWeight.Bold)
-                Text(About.DISCLAIMER, style = MaterialTheme.typography.bodySmall)
-                Text(About.PRIVACY, style = MaterialTheme.typography.bodySmall)
-                Text(About.SAFETY, style = MaterialTheme.typography.bodySmall)
+        FunCard {
+            Text("Daily goal", style = MaterialTheme.typography.titleMedium)
+            GoalPicker(goal) { goal = it }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Remind me at ${formatTime(19, 0)} if I haven't practised", modifier = Modifier.weight(1f))
+                Switch(checked = reminder, onCheckedChange = { on -> if (on) askPermission() else reminder = false })
             }
         }
-        Button(
-            onClick = {
-                scope.launch {
-                    container.settings.setDailyGoal(goal)
-                    container.settings.setReminder(reminder, 19, 0)
-                    Reminders.schedule(context, reminder, 19, 0)
-                    container.settings.markDisclaimerSeen()
-                }
-            },
-            modifier = Modifier.fillMaxWidth().height(52.dp),
-        ) { Text("Let's go") }
+        FunCard(color = MaterialTheme.colorScheme.surfaceContainer) {
+            Text("Please note", style = MaterialTheme.typography.titleMedium)
+            Text(About.DISCLAIMER, style = MaterialTheme.typography.bodySmall)
+            Text(About.PRIVACY, style = MaterialTheme.typography.bodySmall)
+            Text(About.SAFETY, style = MaterialTheme.typography.bodySmall)
+        }
+        ChunkyButton("Let's go", onClick = {
+            scope.launch {
+                container.settings.setDailyGoal(goal)
+                container.settings.setReminder(reminder, 19, 0)
+                Reminders.schedule(context, reminder, 19, 0)
+                container.settings.markDisclaimerSeen()
+            }
+        })
     }
 }

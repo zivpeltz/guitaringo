@@ -1,5 +1,8 @@
 package io.github.zivpeltz.guitaringo.ui.components
 
+import androidx.compose.ui.graphics.StrokeCap
+import io.github.zivpeltz.guitaringo.ui.theme.Fun
+import io.github.zivpeltz.guitaringo.ui.theme.Nunito
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.material3.MaterialTheme
@@ -37,8 +40,18 @@ fun ChordDiagram(
 ) {
     val measurer = rememberTextMeasurer()
     val line = MaterialTheme.colorScheme.onSurface
-    val dot = MaterialTheme.colorScheme.primary
-    val onDot = MaterialTheme.colorScheme.onPrimary
+    val board = MaterialTheme.colorScheme.surfaceContainerHigh
+    val open = Fun.colors.good
+    val muted = Fun.colors.inkSoft
+    // One colour per finger, so "which finger goes where" is easy to see.
+    val fingerColors = listOf(
+        MaterialTheme.colorScheme.primary,
+        Fun.colors.good,
+        MaterialTheme.colorScheme.tertiary,
+        Fun.colors.bad,
+    )
+    val onDot = Color.White
+    fun dotColor(finger: Int) = if (finger in 1..4) fingerColors[finger - 1] else fingerColors[0]
     val fretted = chord.frets.filter { it > 0 }
     val baseFret = if ((fretted.maxOrNull() ?: 0) <= FRET_ROWS) 1 else fretted.min()
 
@@ -59,11 +72,24 @@ fun ChordDiagram(
         fun x(string: Int) = padSide + string * stringGap
         fun yCenter(fret: Int) = padTop + (fret - baseFret + 0.5f) * fretGap
 
-        for (s in 0..5) drawLine(line, Offset(x(s), padTop), Offset(x(s), padTop + gridH), stroke)
+        drawRoundRect(
+            board,
+            topLeft = Offset(padSide - stringGap * 0.45f, padTop),
+            size = Size(gridW + stringGap * 0.9f, gridH),
+            cornerRadius = CornerRadius(stringGap * 0.35f),
+        )
         for (f in 0..FRET_ROWS) {
             val y = padTop + f * fretGap
-            val w = if (f == 0 && baseFret == 1) stroke * 4 else stroke
-            drawLine(line, Offset(padSide - stroke, y), Offset(padSide + gridW + stroke, y), w)
+            val nut = f == 0 && baseFret == 1
+            drawLine(
+                if (nut) line else line.copy(alpha = 0.45f),
+                Offset(padSide - stroke, y), Offset(padSide + gridW + stroke, y),
+                if (nut) stroke * 4 else stroke, cap = StrokeCap.Round,
+            )
+        }
+        // Bass strings are drawn a little thicker, like on a real guitar.
+        for (s in 0..5) {
+            drawLine(line, Offset(x(s), padTop), Offset(x(s), padTop + gridH), stroke * (1.7f - s * 0.14f), cap = StrokeCap.Round)
         }
         if (baseFret > 1) {
             drawCenteredText(measurer, "${baseFret}fr", Offset(padSide * 0.45f, yCenter(baseFret)), line, r * 1.1f)
@@ -76,16 +102,23 @@ fun ChordDiagram(
             val m = r * 0.75f
             when (fret) {
                 -1 -> {
-                    drawLine(line, Offset(cx - m, markerY - m), Offset(cx + m, markerY + m), stroke * 1.4f)
-                    drawLine(line, Offset(cx - m, markerY + m), Offset(cx + m, markerY - m), stroke * 1.4f)
+                    drawLine(muted, Offset(cx - m, markerY - m), Offset(cx + m, markerY + m), stroke * 1.6f, cap = StrokeCap.Round)
+                    drawLine(muted, Offset(cx - m, markerY + m), Offset(cx + m, markerY - m), stroke * 1.6f, cap = StrokeCap.Round)
                 }
-                0 -> drawCircle(line, m, Offset(cx, markerY), style = Stroke(stroke * 1.4f))
+                0 -> drawCircle(open, m, Offset(cx, markerY), style = Stroke(stroke * 1.8f))
             }
         }
 
         val barre = chord.barre
         if (barre != null) {
             val cy = yCenter(barre.fret)
+            val dot = dotColor(barre.finger)
+            drawRoundRect(
+                color = Color.Black.copy(alpha = 0.2f),
+                topLeft = Offset(x(barre.from) - r, cy - r + r * 0.18f),
+                size = Size(x(barre.to) - x(barre.from) + 2 * r, 2 * r),
+                cornerRadius = CornerRadius(r, r),
+            )
             drawRoundRect(
                 color = dot,
                 topLeft = Offset(x(barre.from) - r, cy - r),
@@ -100,8 +133,9 @@ fun ChordDiagram(
         chord.frets.forEachIndexed { s, fret ->
             if (fret <= 0 || isUnderBarre(barre, s, fret, chord.fingers[s])) return@forEachIndexed
             val c = Offset(x(s), yCenter(fret))
-            drawCircle(dot, r, c)
             val finger = chord.fingers[s]
+            drawCircle(Color.Black.copy(alpha = 0.2f), r, c + Offset(0f, r * 0.18f))
+            drawCircle(dotColor(finger), r, c)
             if (showFingers && finger > 0) drawCenteredText(measurer, finger.toString(), c, onDot, r * 1.2f)
         }
     }
@@ -119,7 +153,7 @@ private fun DrawScope.drawCenteredText(
 ) {
     val layout = measurer.measure(
         text,
-        TextStyle(color = color, fontSize = sizePx.toSp(), fontWeight = FontWeight.Bold),
+        TextStyle(color = color, fontSize = sizePx.toSp(), fontWeight = FontWeight.ExtraBold, fontFamily = Nunito),
     )
     drawText(layout, topLeft = Offset(center.x - layout.size.width / 2f, center.y - layout.size.height / 2f))
 }

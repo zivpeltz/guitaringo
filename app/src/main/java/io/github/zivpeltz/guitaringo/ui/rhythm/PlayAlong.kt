@@ -1,5 +1,12 @@
 package io.github.zivpeltz.guitaringo.ui.rhythm
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import io.github.zivpeltz.guitaringo.domain.StrumPattern
+import io.github.zivpeltz.guitaringo.ui.components.FunCard
+import io.github.zivpeltz.guitaringo.ui.components.ProgressPill
+import io.github.zivpeltz.guitaringo.ui.theme.Fun
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -73,6 +80,9 @@ class PlayAlongController(private val container: AppContainer, private val scope
         private set
     var beatInBar by mutableIntStateOf(-1)
         private set
+    /** Eighth note being heard within the bar (0 = beat 1, 1 = "and"…), -1 when stopped. */
+    var eighthInBar by mutableIntStateOf(-1)
+        private set
     var strums by mutableIntStateOf(0)
         private set
     var result by mutableStateOf<RhythmResult?>(null)
@@ -94,7 +104,7 @@ class PlayAlongController(private val container: AppContainer, private val scope
     private var job: Job? = null
     @Volatile private var stopRequested = false
 
-    fun start(beats: Int, bpm: Int, beatsPerBar: Int, listen: Boolean) {
+    fun start(beats: Int, bpm: Int, beatsPerBar: Int, listen: Boolean, pattern: StrumPattern? = null) {
         cancel()
         result = null
         strums = 0
@@ -137,7 +147,10 @@ class PlayAlongController(private val container: AppContainer, private val scope
                         strums = 0 // count from the first real beat
                     }
                 }
-                if (metronome.playedFrames() >= endFrames) break
+                val frames = metronome.playedFrames()
+                val eighths = (frames / (period / 2 * metronome.sampleRate)).toInt()
+                eighthInBar = eighths % (beatsPerBar * 2)
+                if (frames >= endFrames) break
                 delay(16)
             }
             val played = if (stopRequested) beat.coerceIn(0, beats) else beats
@@ -149,11 +162,12 @@ class PlayAlongController(private val container: AppContainer, private val scope
             val micT0 = micStart.get()
             result = if (listen && micT0 != 0L && played > 0) {
                 val firstBeat = (metronomeStart - micT0) / 1e9 + countIn * period
-                RhythmScorer.score(onsets.toList(), firstBeat, period, played)
+                RhythmScorer.score(onsets.toList(), firstBeat, period, played, pattern)
             } else {
                 null
             }
             beatInBar = -1
+            eighthInBar = -1
             phase = Phase.Done
             runs++
         }
@@ -171,6 +185,7 @@ class PlayAlongController(private val container: AppContainer, private val scope
         metronome.stop()
         if (phase == Phase.CountIn || phase == Phase.Playing) phase = Phase.Ready
         beatInBar = -1
+        eighthInBar = -1
     }
 
     fun reset() {
@@ -215,6 +230,46 @@ fun BeatDots(beatsPerBar: Int, current: Int, dot: Dp = 18.dp) {
     }
 }
 
+/**
+ * A strumming pattern as a row of slots: counts on top (1 & 2 & …), arrows below. [current] lights
+ * up the eighth note being played.
+ */
+@Composable
+fun PatternStrip(pattern: StrumPattern, current: Int = -1, modifier: Modifier = Modifier) {
+    val desc = pattern.slots.map { when (it) { 'D' -> "down"; 'U' -> "up"; else -> "miss" } }.joinToString(", ")
+    Row(
+        modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = "Strumming pattern: $desc" },
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        pattern.slots.forEachIndexed { i, slot ->
+            val on = i == current
+            val onBeat = i % 2 == 0
+            Column(
+                Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(
+                        when {
+                            on -> MaterialTheme.colorScheme.primary
+                            onBeat -> MaterialTheme.colorScheme.surfaceContainerHigh
+                            else -> MaterialTheme.colorScheme.surfaceContainer
+                        },
+                    )
+                    .padding(vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                val ink = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                Text(pattern.counts()[i], style = MaterialTheme.typography.labelMedium, color = ink)
+                Text(
+                    when (slot) { 'D' -> "↓"; 'U' -> "↑"; else -> "·" },
+                    style = MaterialTheme.typography.titleLarge,
+                    color = if (on) MaterialTheme.colorScheme.onPrimary else if (slot == '-') ink.copy(alpha = 0.5f) else MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+    }
+}
+
 /** The chart: bars in rows of four. [current] highlights a bar; [rows] limits which rows show. */
 @Composable
 fun BarChart(bars: List<SongBar>, current: Int = -1, rows: IntRange? = null) {
@@ -233,8 +288,9 @@ fun BarChart(bars: List<SongBar>, current: Int = -1, rows: IntRange? = null) {
                     }
                     val now = i == current
                     Surface(
-                        color = if (now) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+                        color = if (now) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest,
                         shape = MaterialTheme.shapes.small,
+                        border = BorderStroke(2.dp, if (now) MaterialTheme.colorScheme.primary else Fun.colors.cardBorder),
                         modifier = Modifier.weight(1f).alpha(if (current >= 0 && i < current) 0.45f else 1f),
                     ) {
                         Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
@@ -257,7 +313,13 @@ fun BarChart(bars: List<SongBar>, current: Int = -1, rows: IntRange? = null) {
 
 /** What to show while the count-in and the song play. */
 @Composable
-fun PlayAlongStage(controller: PlayAlongController, bars: List<SongBar>, beatsPerBar: Int, chords: Map<String, Chord>) {
+fun PlayAlongStage(
+    controller: PlayAlongController,
+    bars: List<SongBar>,
+    beatsPerBar: Int,
+    chords: Map<String, Chord>,
+    pattern: StrumPattern? = null,
+) {
     val beat = controller.beat
     val counting = controller.phase == PlayAlongController.Phase.CountIn
     val barIndex = if (counting) 0 else (beat / beatsPerBar).coerceIn(0, bars.size - 1)
@@ -292,7 +354,7 @@ fun PlayAlongStage(controller: PlayAlongController, bars: List<SongBar>, beatsPe
                 }
             }
         }
-        BeatDots(beatsPerBar, controller.beatInBar)
+        if (pattern != null && !counting) PatternStrip(pattern, controller.eighthInBar) else BeatDots(beatsPerBar, controller.beatInBar)
         if (controller.listened) {
             Text("Strums heard: ${controller.strums}", style = MaterialTheme.typography.labelLarge)
         }
@@ -325,9 +387,9 @@ fun ListenToggle(mic: MicPermission, listen: Boolean, onListen: (Boolean) -> Uni
 
 /** The end-of-run summary. */
 @Composable
-fun RhythmResultCard(result: RhythmResult?, listened: Boolean) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+fun RhythmResultCard(result: RhythmResult?, listened: Boolean, pattern: Boolean = false) {
+    FunCard(spacing = 6.dp) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (result == null) {
                 Text("Nice playing!", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text(
@@ -337,9 +399,19 @@ fun RhythmResultCard(result: RhythmResult?, listened: Boolean) {
                 return@Column
             }
             Text("${result.percent}% on the beat", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text("${result.onBeat} of ${result.beats} beats had a strum close to the click.", style = MaterialTheme.typography.bodyMedium)
+            ProgressPill(result.percent / 100f, color = Fun.colors.good)
+            Text(
+                if (pattern) "${result.onBeat} of ${result.beats} strums in the pattern landed on time."
+                else "${result.onBeat} of ${result.beats} beats had a strum close to the click.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
             if (result.onBeat > 0) Text("Typical timing wobble: ±${result.spreadMs} ms", style = MaterialTheme.typography.bodyMedium)
-            if (result.extra > 0) Text("Strums between beats: ${result.extra}", style = MaterialTheme.typography.bodyMedium)
+            if (result.extra > 0) {
+                Text(
+                    if (pattern) "Strums outside the pattern: ${result.extra}" else "Strums between beats: ${result.extra}",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
             Spacer(Modifier.height(4.dp))
             Text(result.verdict, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Start)
         }

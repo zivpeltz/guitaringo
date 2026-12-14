@@ -49,6 +49,7 @@ fun WeekChart(days: List<Pair<LocalDate, Int>>, goalMinutes: Int, modifier: Modi
     val strongText = MaterialTheme.colorScheme.onSurface
     val gridColor = MaterialTheme.colorScheme.outline
     val baseline = MaterialTheme.colorScheme.outlineVariant
+    val labelBg = MaterialTheme.colorScheme.surfaceContainerLowest
     val description = days.joinToString(", ", prefix = "Practice minutes, last 7 days: ", postfix = ". Goal $goalMinutes minutes.") { (d, m) ->
         "${d.dayOfWeek.getDisplayName(DateTextStyle.SHORT, Locale.getDefault())} $m"
     }
@@ -80,8 +81,6 @@ fun WeekChart(days: List<Pair<LocalDate, Int>>, goalMinutes: Int, modifier: Modi
             gridColor, Offset(0f, goalY), Offset(size.width, goalY), 1.dp.toPx(),
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())),
         )
-        val goalLabel = measurer.measure("Goal $goalMinutes min", small)
-        drawText(goalLabel, topLeft = Offset(size.width - goalLabel.size.width, goalY - goalLabel.size.height - 2.dp.toPx()))
 
         val base = topPad + chartH
         days.forEachIndexed { i, (date, minutes) ->
@@ -119,5 +118,16 @@ fun WeekChart(days: List<Pair<LocalDate, Int>>, goalMinutes: Int, modifier: Modi
             }
         }
         drawLine(baseline, Offset(0f, base), Offset(size.width, base), 1.dp.toPx())
+        // Drawn last, on a little tag, so a tall bar can't hide it.
+        val goalLabel = measurer.measure("Goal $goalMinutes min", small)
+        val pad = 4.dp.toPx()
+        val tagTop = goalY - goalLabel.size.height - pad * 1.5f
+        drawRoundRect(
+            labelBg,
+            topLeft = Offset(0f, tagTop),
+            size = androidx.compose.ui.geometry.Size(goalLabel.size.width + pad * 2, goalLabel.size.height + pad),
+            cornerRadius = CornerRadius(pad * 2),
+        )
+        drawText(goalLabel, topLeft = Offset(pad, tagTop + pad / 2))
     }
 }

@@ -7,6 +7,7 @@ import io.github.zivpeltz.guitaringo.data.db.ChangeRecord
 import io.github.zivpeltz.guitaringo.data.db.DailyActivity
 import io.github.zivpeltz.guitaringo.data.db.ExerciseResult
 import io.github.zivpeltz.guitaringo.data.db.LessonCompletion
+import io.github.zivpeltz.guitaringo.data.db.MySong
 import io.github.zivpeltz.guitaringo.data.db.UnitProgress
 import io.github.zivpeltz.guitaringo.data.settings.Settings
 import io.github.zivpeltz.guitaringo.data.settings.SettingsRepository
@@ -26,19 +27,22 @@ data class Backup(
     val changeRecords: List<ChangeRecord> = emptyList(),
     val achievements: List<Achievement> = emptyList(),
     val completions: List<LessonCompletion> = emptyList(),
+    val mySongs: List<MySong> = emptyList(),
 ) {
     /** One line for the "restore this backup?" question. */
     val summary: String
         get() {
             fun count(n: Int, one: String, many: String) = "$n ${if (n == 1) one else many}"
             val goalDays = days.count { it.goalMet }
-            return count(completions.size, "lesson", "lessons") + ", ${days.sumOf { it.xp }} XP, " +
-                count(goalDays, "day", "days") + " with the goal met"
+            return count(completions.count { !it.skipped }, "lesson", "lessons") + ", ${days.sumOf { it.xp }} XP, " +
+                count(goalDays, "day", "days") + " with the goal met" +
+                if (mySongs.isEmpty()) "" else ", " + count(mySongs.size, "song", "songs") + " of your own"
         }
 
     companion object {
         const val APP = "Guitaringo"
-        const val VERSION = 1
+        /** 2: lessons can be skipped, and the player's own songs are included. */
+        const val VERSION = 2
     }
 }
 
@@ -74,6 +78,7 @@ class BackupRepository(private val db: AppDatabase, private val settings: Settin
             changeRecords = dao.allChangeRecords(),
             achievements = dao.allAchievements(),
             completions = dao.allCompletions(),
+            mySongs = dao.allMySongs(),
         ),
     )
 
@@ -86,12 +91,14 @@ class BackupRepository(private val db: AppDatabase, private val settings: Settin
             dao.clearChangeRecords()
             dao.clearAchievements()
             dao.clearCompletions()
+            dao.clearMySongs()
             dao.upsertUnits(backup.units)
             dao.insertResults(backup.results)
             dao.upsertDays(backup.days)
             dao.upsertChangeRecords(backup.changeRecords)
             dao.upsertAchievements(backup.achievements)
             dao.upsertCompletions(backup.completions)
+            dao.upsertMySongs(backup.mySongs)
         }
         settings.restore(backup.settings)
     }

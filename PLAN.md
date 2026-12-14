@@ -339,7 +339,52 @@ owl, no green, no copied components or characters).
 - Carried over from Phase 7: announce achievements earned on the song screen; check the themed
   icon on a real launcher.
 
-**Phase 9 — Release** (when everything above is done): About/Disclaimer screen, PRIVACY.md,
+*Phase 8 — what was built (2026-12-14)*
+- **8a** "Where are you?" screen after the welcome (shown once to existing users too); tapping a
+  locked lesson opens a sheet with "Quick check first" (8 questions from earlier lessons, weighted
+  towards later ones; pass with ≤2 mistakes) or "Just skip to here". Skipped lessons show a hollow
+  ↷ node, count for unlocking and reviews, but earn no XP, crowns or lesson achievements; a grade
+  badge needs its exam passed for real. "Undo N skipped" on each unit banner. Room 1→2
+  auto-migration (checked on the emulator over Phase 7 data), backup format v2. *Change from the
+  plan:* passing a quick check skips without awarding a crown.
+- **8b** 35 songs (29 new), all traditional/public domain or written for the app; why each is free
+  to use is in SONGS.md (a test checks every song is listed). Left out on purpose: minstrel-era
+  songs, and songs whose familiar version is a later copyrighted arrangement (House of the Rising
+  Sun, Scarborough Fair, Worried Man Blues). Songs have level, optional capo and strumming pattern;
+  the list has "My songs", "Ready to play", "Coming up", a chord filter, favourites, play count and
+  best score. "My songs": type a chord chart (checked as you type), stored on the phone and in
+  backups. Pattern-aware scoring scores against the pattern on an eighth-note grid; the player can
+  pick "↓ every beat" instead. Achievements are announced on the song screen.
+- **8c** Fredoka + Nunito (OFL, bundled, licences in assets), warm palette with a colour per grade,
+  tuned dark palette, chunky press-down buttons/cards, progress pills with a shine, Pip the pick
+  mascot (6 moods, blinks, bobs), streak flame with goal ring, winding path with round nodes and a
+  bobbing START, quiz cards that wiggle when wrong and a sliding feedback panel, "N in a row",
+  finish screen with XP count-up, finger-coloured chord diagrams, tuner dial with springy needle and
+  a 3+3 headstock, metronome pendulum, medals, custom bottom bar, Pip launcher icon (+ themed
+  icon), Reduce motion setting (also follows Android's "remove animations"), a debug-only design
+  gallery. Checked at 360 dp with font scale 1.3, light and dark.
+- **8d** Settings → "Test the microphone": loudness, tuner note, 12 note-class bars and closest
+  chord, strum blips, "save the last 5 seconds" as WAV. Real-guitar checklist below.
+- **Test-build pipeline**: `.github/workflows/test-build.yml` runs the unit tests on every push
+  to main, builds `0.1.0-build.N` (versionCode 1000+N) signed with a dedicated test key (repo
+  secrets `TEST_KEYSTORE_BASE64`/`TEST_KEYSTORE_PASSWORD`; locally in `local.properties`), publishes
+  it as a pre-release and keeps the newest 5. Ziv installs updates with Obtainium.
+
+*Real-guitar checklist for Ziv (feeds Phase 9 fixes)*
+1. Settings → Test the microphone: play each open string. Does the note show right? Strum G, C, D,
+   Em. Is the "sounds most like" chord right? Does every strum make a blip, and no blips when quiet?
+   If anything is off, "Save the last 5 seconds" and send the file.
+2. Tools → Tuner: tune all six strings; does the needle settle, and does each peg get its tick?
+3. A chord-check step (e.g. in "D and A"): does it accept a clean chord within 2 tries, and name
+   the right string when one is muted?
+4. A song with "Score my timing" on, both "↓ every beat" and "Pattern": does the score feel fair?
+5. One-minute changes with the mic counting: is the count close to what you played?
+6. The pentatonic / riff "Play the notes" steps: does it follow you note by note?
+7. Anything that looks wrong or feels slow on your phone (screenshots welcome).
+
+**Phase 9 — Release** (when everything above is done). First: fixes from the real-guitar
+checklist above (thresholds in `ChordMatcher`, `OnsetDetector`, `PitchReader`; onset-gating for
+picking patterns), and check the themed icon on a real launcher. Then: About/Disclaimer screen, PRIVACY.md,
 signed release APK via GitHub Actions + GitHub Releases, screenshots in README, CONTRIBUTING.md
 (how to add lessons and songs in JSON), optionally F-Droid (fastlane metadata) / Play Store.
 Release builds use a different key from the test builds, so the notes must say: back up, uninstall,
@@ -377,8 +422,9 @@ translations.
 - [x] Phase 5 — Chord check (2026-12-14, emulator + synthetic audio; needs a real-guitar check)
 - [x] Phase 6 — Rhythm / changes / songs (2026-12-14, emulator + synthetic audio; needs a real-guitar check)
 - [x] Phase 7 — Grade 2–3 content + polish (2026-12-14, emulator + synthetic audio; needs a real-guitar check)
-- [ ] Phase 8 — Lovely UI, skip ahead, more songs, real-guitar fixes
-  - [ ] 8a Skip ahead  - [ ] 8b More songs  - [ ] 8c Design + screens  - [ ] 8d Real-guitar fixes
+- [x] Phase 8 — Lovely UI, skip ahead, more songs, mic test, test-build pipeline (2026-12-14,
+  emulator + synthetic audio; real-guitar checklist pending)
+  - [x] 8a Skip ahead  - [x] 8b More songs  - [x] 8c Design + screens  - [x] 8d Mic test screen
 - [ ] Phase 9 — Public release (privacy, CI signed releases, screenshots)
 - [x] Repo created: https://github.com/zivpeltz/guitaringo (README, LICENSE, disclaimer)
 

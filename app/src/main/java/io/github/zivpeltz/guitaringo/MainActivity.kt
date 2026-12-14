@@ -9,6 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
@@ -17,6 +18,7 @@ import io.github.zivpeltz.guitaringo.domain.ChordTheory
 import io.github.zivpeltz.guitaringo.domain.Tuning
 import kotlinx.coroutines.launch
 import io.github.zivpeltz.guitaringo.ui.navigation.GuitaringoNavHost
+import io.github.zivpeltz.guitaringo.ui.settings.StartPointScreen
 import io.github.zivpeltz.guitaringo.ui.settings.WelcomeScreen
 import io.github.zivpeltz.guitaringo.ui.theme.GuitaringoTheme
 
@@ -27,12 +29,17 @@ class MainActivity : ComponentActivity() {
         applyTestAudio(intent)
         val settingsFlow = (application as GuitaringoApp).container.settings.settings
         setContent {
-            GuitaringoTheme {
+            val settings by settingsFlow.collectAsStateWithLifecycle(initialValue = null)
+            val systemAnimationsOff = remember {
+                android.provider.Settings.Global.getFloat(contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+            }
+            GuitaringoTheme(reduceMotion = systemAnimationsOff || settings?.reduceMotion == true) {
                 Surface(Modifier.fillMaxSize()) {
-                    val settings by settingsFlow.collectAsStateWithLifecycle(initialValue = null)
+                    val s = settings
                     when {
-                        settings == null -> Unit // DataStore loads in a few ms; avoid flashing the welcome screen
-                        settings?.disclaimerSeen == false -> WelcomeScreen()
+                        s == null -> Unit // DataStore loads in a few ms; avoid flashing the welcome screen
+                        !s.disclaimerSeen -> WelcomeScreen()
+                        !s.startPointAsked -> StartPointScreen()
                         else -> GuitaringoNavHost()
                     }
                 }

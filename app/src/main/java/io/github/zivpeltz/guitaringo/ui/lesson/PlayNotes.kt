@@ -173,14 +173,12 @@ fun PlayNotesExercise(e: Exercise.PlayNotes, onDone: () -> Unit, onSkip: () -> U
             if (listener.done) {
                 PrimaryButton("Continue", onClick = onDone)
             } else {
-                OutlinedButton(onClick = { listener.skipNote() }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                    Text("I played it: next note")
-                }
+                SecondaryButton("I played it: next note") { listener.skipNote() }
                 TextButton(onClick = onSkip, modifier = Modifier.fillMaxWidth()) { Text("Skip for now") }
             }
         },
     ) {
-        Text("Play the notes", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Kicker("Play the notes")
         Text(e.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text(e.text, style = MaterialTheme.typography.bodyLarge)
         TabStaff(notes, listener.index, Modifier.fillMaxWidth())

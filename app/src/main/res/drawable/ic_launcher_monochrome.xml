@@ -1,7 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed-icon version of Pip: the pick with its face cut out. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <!-- Themed icon: the pick with the flame cut out, so it still reads in a single colour. -->
-    <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
-        android:pathData="M54,30 C68,30 78,36 78,46 C78,58 64,74 54,80 C44,74 30,58 30,46 C30,36 40,30 54,30 Z M54,42 C58,46 60,50 60,54 C60,60 56,64 54,66 C52,64 48,60 48,54 C48,50 50,46 54,42 Z" />
+    <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M54.00,26.06 C70.00,26.06 78.50,31.73 77.50,42.03 C76.50,53.37 65.00,67.28 57.50,73.46 C55.50,75.00 52.50,75.00 50.50,73.46 C43.00,67.28 31.50,53.37 30.50,42.03 C29.50,31.73 38.00,26.06 54.00,26.06 Z M44.38,44.72 A2.62,2.62 0 1,0 49.62,44.72 A2.62,2.62 0 1,0 44.38,44.72 Z M58.38,44.72 A2.62,2.62 0 1,0 63.62,44.72 A2.62,2.62 0 1,0 58.38,44.72 Z M49.00,52.84 Q54.00,60.96 59.00,52.84 Q54.00,55.36 49.00,52.84 Z" />
 </vector>

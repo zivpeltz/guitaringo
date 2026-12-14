@@ -42,6 +42,26 @@ interface ProgressDao {
     @Upsert
     suspend fun upsertCompletion(completion: LessonCompletion)
 
+    @Query("DELETE FROM lesson_completion WHERE skipped = 1 AND lessonId IN (:lessonIds)")
+    suspend fun deleteSkipped(lessonIds: List<String>)
+
+    // ---- Songs ----
+
+    @Query("SELECT exerciseId, COUNT(*) AS plays, MAX(CASE WHEN score >= 0 THEN score END) AS best FROM exercise_result WHERE exerciseId LIKE 'song:%' GROUP BY exerciseId")
+    fun observeSongStats(): Flow<List<SongStat>>
+
+    @Query("SELECT * FROM my_song ORDER BY createdAt DESC")
+    fun observeMySongs(): Flow<List<MySong>>
+
+    @Query("SELECT * FROM my_song WHERE id = :id")
+    suspend fun getMySong(id: Long): MySong?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveMySong(song: MySong): Long
+
+    @Query("DELETE FROM my_song WHERE id = :id")
+    suspend fun deleteMySong(id: Long)
+
     @Query("SELECT * FROM change_record WHERE chordA = :chordA AND chordB = :chordB")
     suspend fun getChangeRecord(chordA: String, chordB: String): ChangeRecord?
 
@@ -79,6 +99,9 @@ interface ProgressDao {
     @Query("SELECT * FROM exercise_result") suspend fun allResults(): List<ExerciseResult>
     @Query("SELECT * FROM change_record") suspend fun allChangeRecords(): List<ChangeRecord>
     @Query("SELECT * FROM achievement") suspend fun allAchievements(): List<Achievement>
+    @Query("SELECT * FROM my_song") suspend fun allMySongs(): List<MySong>
+    @Query("DELETE FROM my_song") suspend fun clearMySongs()
+    @Upsert suspend fun upsertMySongs(songs: List<MySong>)
 
     @Query("DELETE FROM unit_progress") suspend fun clearUnits()
     @Query("DELETE FROM exercise_result") suspend fun clearResults()

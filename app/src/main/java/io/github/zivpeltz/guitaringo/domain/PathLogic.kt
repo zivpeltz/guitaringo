@@ -5,7 +5,7 @@ import io.github.zivpeltz.guitaringo.data.curriculum.Lesson
 import io.github.zivpeltz.guitaringo.data.db.LessonCompletion
 import io.github.zivpeltz.guitaringo.data.db.UnitProgress
 
-enum class LessonState { Locked, Available, Done }
+enum class LessonState { Locked, Available, Done, Skipped }
 
 data class UnitStatus(
     val unit: CourseUnit,
@@ -14,6 +14,8 @@ data class UnitStatus(
     /** 0–3: how many full rounds of the unit's lessons are done. */
     val crowns: Int,
     val complete: Boolean,
+    /** Lessons marked as skipped rather than done. */
+    val skippedCount: Int = 0,
     /** Whole days since anything in this unit was practised, or null if never. */
     val daysSincePractice: Long?,
 ) {
@@ -44,6 +46,7 @@ object PathLogic {
             val unlocked = previousComplete || unitProgress[unit.id]?.unlocked == true || done.any { it }
             val states = unit.lessons.mapIndexed { i, _ ->
                 when {
+                    completions[unit.lessons[i].id]?.skipped == true -> LessonState.Skipped
                     done[i] -> LessonState.Done
                     unlocked && (i == 0 || done[i - 1]) -> LessonState.Available
                     else -> LessonState.Locked
@@ -63,6 +66,7 @@ object PathLogic {
                 lessonStates = states,
                 crowns = crowns,
                 complete = complete,
+                skippedCount = unit.lessons.count { completions[it.id]?.skipped == true },
                 daysSincePractice = lastPracticed?.let { ((nowMillis - it) / DAY_MS).coerceAtLeast(0) },
             )
         }
@@ -75,5 +79,16 @@ object PathLogic {
             if (i >= 0) return s.unit to s.unit.lessons[i]
         }
         return null
+    }
+
+    /**
+     * Lessons to mark as skipped when jumping to [lessonId]: every earlier lesson in the course
+     * that isn't in [done] yet. Throws for an unknown lesson.
+     */
+    fun lessonsToSkip(units: List<CourseUnit>, done: Set<String>, lessonId: String): List<String> {
+        val lessons = units.flatMap { it.lessons }
+        val target = lessons.indexOfFirst { it.id == lessonId }
+        require(target >= 0) { "Unknown lesson $lessonId" }
+        return lessons.take(target).map { it.id }.filter { it !in done }
     }
 }

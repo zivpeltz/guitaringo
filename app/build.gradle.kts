@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -15,12 +17,36 @@ android {
         applicationId = "io.github.zivpeltz.guitaringo"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        // CI passes -PbuildNumber=N for test builds: version "0.1.0-build.N", code 1000+N.
+        val base = providers.gradleProperty("guitaringoVersion").get()
+        val build = providers.gradleProperty("buildNumber").orNull?.toIntOrNull()
+        versionCode = if (build != null) 1000 + build else 1
+        versionName = if (build != null) "$base-build.$build" else base
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Test builds are signed with a key kept only in CI secrets and this machine's local.properties,
+    // so each build installs over the last one. Without it, Android's usual debug key is used.
+    val localProps = Properties().apply {
+        rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+    }
+    val testKeystore = System.getenv("GUITARINGO_KEYSTORE") ?: localProps.getProperty("guitaringo.keystore")
+    val testPassword = System.getenv("GUITARINGO_KEYSTORE_PASSWORD") ?: localProps.getProperty("guitaringo.keystorePassword")
+    signingConfigs {
+        if (testKeystore != null && testPassword != null) {
+            create("test") {
+                storeFile = file(testKeystore)
+                storePassword = testPassword
+                keyAlias = "guitaringo-test"
+                keyPassword = testPassword
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfigs.findByName("test")?.let { signingConfig = it }
+        }
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

@@ -1,5 +1,6 @@
 package io.github.zivpeltz.guitaringo
 
+import io.github.zivpeltz.guitaringo.domain.StrumPattern
 import io.github.zivpeltz.guitaringo.audio.ClickTrack
 import io.github.zivpeltz.guitaringo.audio.OnsetDetector
 import io.github.zivpeltz.guitaringo.audio.SlidingWindow
@@ -195,6 +196,41 @@ class RhythmTest {
             assertEquals(0, result.extra)
             assertEquals(0, result.spreadMs)
         }
+    }
+
+    @Test
+    fun `pattern strums are expected, not extra, whatever the latency`() {
+        val period = 0.6
+        val pattern = StrumPattern("D-DU-UDU")
+        val bars = 4
+        // Strum times in eighth notes for the whole run.
+        val slots = (0 until bars * 8).filter { pattern.strumAt(it) }
+        for (latency in listOf(0.0, 0.1, 0.25, 0.4)) {
+            val onsets = slots.map { 2.0 + latency + it * period / 2 }
+            val r = RhythmScorer.score(onsets, 2.0, period, bars * 4, pattern)
+            assertEquals("latency $latency", slots.size, r.beats)
+            assertEquals("latency $latency", slots.size, r.onBeat)
+            assertEquals("latency $latency", 0, r.extra)
+        }
+        // Only down strums on every beat: the "and"s are missed, and beat 3 (tied in the pattern) is extra.
+        val downs = (0 until bars * 4).map { 2.0 + 0.15 + it * period }
+        val r = RhythmScorer.score(downs, 2.0, period, bars * 4, pattern)
+        assertEquals(bars * 3, r.onBeat)
+        assertEquals(bars, r.extra)
+        assertTrue(r.percent < 60)
+        // Without a pattern (or one with no up strums) nothing changes.
+        assertEquals(RhythmScorer.score(downs, 2.0, period, 16), RhythmScorer.score(downs, 2.0, period, 16, StrumPattern("D-D-D-D-")))
+    }
+
+    @Test
+    fun `strum patterns parse and describe themselves`() {
+        val p = StrumPattern.parse(" d-du -udu ")!!
+        assertEquals("D-DU-UDU", p.slots)
+        assertEquals(4, p.beatsPerBar)
+        assertTrue(p.hasOffbeats)
+        assertEquals(listOf("1", "&", "2", "&", "3", "&", "4", "&"), p.counts())
+        assertEquals(null, StrumPattern.parse(null))
+        assertEquals(false, StrumPattern("D-D-D-").hasOffbeats)
     }
 
     @Test

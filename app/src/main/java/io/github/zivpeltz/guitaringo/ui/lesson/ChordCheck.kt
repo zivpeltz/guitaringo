@@ -139,7 +139,7 @@ fun ChordCheckExercise(e: Exercise.ChordCheck, chords: Map<String, Chord>, onDon
             Modifier.weight(1f).padding(horizontal = 24.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text("Chord check", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Kicker("Chord check")
             Text("Play ${chord.name}", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             ChordDiagram(chord, Modifier.width(150.dp).align(Alignment.CenterHorizontally))
             if (!mic.granted) {
@@ -174,13 +174,11 @@ fun ChordCheckExercise(e: Exercise.ChordCheck, chords: Map<String, Chord>, onDon
         }
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (check.passed) {
-                Button(onClick = { onDone(true, false) }, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Continue") }
+                PrimaryButton("Continue") { onDone(true, false) }
             } else {
                 // A wrong "no" from the mic shouldn't block anyone: after two tries, trust the player.
                 if (check.attempts >= 2) {
-                    OutlinedButton(onClick = { onDone(true, false) }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                        Text("I played it right")
-                    }
+                    SecondaryButton("I played it right") { onDone(true, false) }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                     TextButton(onClick = { onDone(false, true) }) { Text("Skip for now") }

@@ -1,5 +1,22 @@
 package io.github.zivpeltz.guitaringo.ui.lesson
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import io.github.zivpeltz.guitaringo.ui.components.ChunkyButton
+import io.github.zivpeltz.guitaringo.ui.components.ChunkyOutlineButton
+import io.github.zivpeltz.guitaringo.ui.components.ChunkySurface
+import io.github.zivpeltz.guitaringo.ui.components.FunCard
+import io.github.zivpeltz.guitaringo.ui.components.Pill
+import io.github.zivpeltz.guitaringo.ui.components.Pip
+import io.github.zivpeltz.guitaringo.ui.components.PipMood
+import io.github.zivpeltz.guitaringo.ui.theme.Fun
 import android.media.AudioManager
 import android.media.ToneGenerator
 import androidx.compose.foundation.BorderStroke
@@ -63,15 +80,14 @@ import io.github.zivpeltz.guitaringo.ui.tuner.TunerPanel
 import androidx.compose.runtime.saveable.rememberSaveable
 import kotlinx.coroutines.delay
 
-private val CorrectColor = Color(0xFF2E7D32)
-private val CorrectContainer = Color(0xFFDDF3DF)
-
 /** Scrollable content with a fixed area at the bottom for buttons and feedback. */
 @Composable
 internal fun ExerciseLayout(
     bottom: @Composable ColumnScope.() -> Unit,
+    bottomColor: Color = Color.Transparent,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val panel by animateColorAsState(bottomColor, label = "panel")
     // imePadding keeps the buttons above the keyboard (e.g. when typing a changes count).
     Column(Modifier.fillMaxSize().imePadding()) {
         Column(
@@ -79,19 +95,43 @@ internal fun ExerciseLayout(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             content = content,
         )
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = bottom)
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                .background(panel)
+                .navigationBarsPadding()
+                .padding(16.dp)
+                .animateContentSize(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            content = bottom,
+        )
     }
 }
 
 @Composable
 internal fun PrimaryButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
-    Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(text) }
+    ChunkyButton(text, onClick = onClick, enabled = enabled)
+}
+
+@Composable
+internal fun SecondaryButton(text: String, onClick: () -> Unit) {
+    ChunkyOutlineButton(text, onClick = onClick)
+}
+
+/** The small coloured label above an exercise's title ("New chord", "Practice"…). */
+@Composable
+internal fun Kicker(text: String) {
+    Pill(text.uppercase(), MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primary)
 }
 
 @Composable
 fun InfoExercise(e: Exercise.Info, onDone: () -> Unit) {
     ExerciseLayout(bottom = { PrimaryButton("Continue", onClick = onDone) }) {
-        Text(e.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Pip(PipMood.Happy, size = 64.dp)
+            Text(e.title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = 12.dp))
+        }
         Text(e.text, style = MaterialTheme.typography.bodyLarge)
     }
 }
@@ -100,12 +140,19 @@ fun InfoExercise(e: Exercise.Info, onDone: () -> Unit) {
 fun LearnChordExercise(e: Exercise.LearnChord, chords: Map<String, Chord>, onDone: () -> Unit) {
     val chord = chords.getValue(e.chord)
     ExerciseLayout(bottom = { PrimaryButton("Got it", onClick = onDone) }) {
-        Text("New chord", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-        Text(chord.name, style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold)
-        ChordDiagram(chord, Modifier.width(220.dp).align(Alignment.CenterHorizontally))
+        Kicker("New chord")
+        Text(chord.name, style = MaterialTheme.typography.displayMedium)
+        FunCard(Modifier.width(250.dp).align(Alignment.CenterHorizontally), padding = 14.dp) {
+            ChordDiagram(chord, Modifier.fillMaxWidth())
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Pill("${chord.playedStrings} strings", MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
+            Pill(chord.quality, MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer)
+        }
         Text(
-            "Strum ${chord.playedStrings} strings · ${chord.quality} · notes ${ChordTheory.noteNames(chord).joinToString(" ")}",
+            "Notes: ${ChordTheory.noteNames(chord).joinToString(" · ")}",
             style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(e.text, style = MaterialTheme.typography.bodyLarge)
     }
@@ -113,9 +160,12 @@ fun LearnChordExercise(e: Exercise.LearnChord, chords: Map<String, Chord>, onDon
 
 // ---- Quizzes ----
 
+private val Praise = listOf("Nice!", "Great job!", "You got it!", "Spot on!", "Brilliant!")
+
 /**
  * Shared flow for every quiz: pick an option, press Check, see feedback, press Continue.
- * [T] is whatever identifies an option (an index or a chord id).
+ * [T] is whatever identifies an option (an index or a chord id). [inARow] is how many answers
+ * in a row were right before this one.
  */
 @Composable
 private fun <T> Quiz(
@@ -124,6 +174,7 @@ private fun <T> Quiz(
     correctLabel: String,
     explanation: String?,
     onDone: (Boolean) -> Unit,
+    inARow: Int,
     grid: Boolean = false,
     prompt: @Composable ColumnScope.() -> Unit,
     option: @Composable (T) -> Unit,
@@ -132,8 +183,16 @@ private fun <T> Quiz(
     var checked by remember { mutableStateOf(false) }
     val feedback = rememberFeedback()
     val shuffled = remember { options.shuffled() }
+    val praise = remember { Praise.random() }
+    val right = selected == correct
+    val fun_ = Fun.colors
 
     ExerciseLayout(
+        bottomColor = when {
+            !checked -> Color.Transparent
+            right -> fun_.goodContainer
+            else -> fun_.badContainer
+        },
         bottom = {
             if (!checked) {
                 PrimaryButton("Check", enabled = selected != null) {
@@ -141,27 +200,33 @@ private fun <T> Quiz(
                     if (selected == correct) feedback.correct() else feedback.wrong()
                 }
             } else {
-                val right = selected == correct
-                Surface(
-                    color = if (right) CorrectContainer else MaterialTheme.colorScheme.errorContainer,
-                    shape = MaterialTheme.shapes.medium,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                val ink = if (right) fun_.goodInk else fun_.badInk
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Pip(if (right) PipMood.Cheer else PipMood.Oops, size = 56.dp)
+                    Column(Modifier.padding(start = 12.dp).weight(1f)) {
                         Text(
-                            if (right) "Correct!" else "Not quite. The answer is: $correctLabel",
-                            fontWeight = FontWeight.Bold,
-                            color = if (right) CorrectColor else MaterialTheme.colorScheme.onErrorContainer,
+                            if (right) praise else "Not quite",
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = ink,
                         )
-                        if (explanation != null) {
-                            Text(
-                                explanation,
-                                color = if (right) Color(0xFF1B3A1D) else MaterialTheme.colorScheme.onErrorContainer,
-                            )
+                        if (right && inARow + 1 >= 3) {
+                            Text("🔥 ${inARow + 1} in a row!", style = MaterialTheme.typography.labelLarge, color = ink)
+                        }
+                        if (!right) {
+                            Text("Answer: $correctLabel", style = MaterialTheme.typography.titleSmall, color = ink)
                         }
                     }
                 }
-                PrimaryButton("Continue") { onDone(right) }
+                if (explanation != null) {
+                    Text(explanation, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                }
+                ChunkyButton(
+                    if (right) "Continue" else "Got it",
+                    onClick = { onDone(right) },
+                    color = if (right) fun_.good else fun_.bad,
+                    lip = if (right) fun_.goodLip else fun_.badLip,
+                    contentColor = if (right) fun_.onGood else fun_.onBad,
+                )
             }
         },
     ) {
@@ -197,66 +262,99 @@ private fun QuizCard(
     modifier: Modifier,
     content: @Composable () -> Unit,
 ) {
-    val border = when {
-        checked && isCorrect -> BorderStroke(3.dp, CorrectColor)
-        checked && isSelected -> BorderStroke(3.dp, MaterialTheme.colorScheme.error)
-        isSelected -> BorderStroke(3.dp, MaterialTheme.colorScheme.primary)
-        else -> BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+    val f = Fun.colors
+    val scheme = MaterialTheme.colorScheme
+    data class Look(val face: Color, val edge: Color, val lip: Color)
+    val look = when {
+        checked && isCorrect -> Look(f.goodContainer, f.good, f.goodLip)
+        checked && isSelected -> Look(f.badContainer, f.bad, f.badLip)
+        isSelected -> Look(scheme.primaryContainer, scheme.primary, f.primaryLip)
+        else -> Look(scheme.surfaceContainerLowest, f.cardBorder, f.cardLip)
     }
-    OutlinedCard(onClick = onClick, border = border, modifier = modifier) { content() }
+    val face by animateColorAsState(look.face, label = "face")
+    val edge by animateColorAsState(look.edge, label = "edge")
+    val lip by animateColorAsState(look.lip, label = "lip")
+    // A little wiggle on the wrong pick.
+    val shake = remember { Animatable(0f) }
+    val reduce = Fun.reduceMotion
+    LaunchedEffect(checked) {
+        if (checked && isSelected && !isCorrect && !reduce) {
+            repeat(3) {
+                shake.animateTo(8f, tween(50))
+                shake.animateTo(-8f, tween(50))
+            }
+            shake.animateTo(0f, tween(50))
+        }
+    }
+    ChunkySurface(
+        onClick = onClick,
+        modifier = modifier.graphicsLayer { translationX = shake.value * density },
+        color = face,
+        lip = lip,
+        border = BorderStroke(2.dp, edge),
+        shape = RoundedCornerShape(18.dp),
+        enabled = !checked,
+    ) { content() }
 }
 
 @Composable
 private fun OptionText(text: String) {
-    Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(18.dp))
+    Text(
+        text,
+        style = MaterialTheme.typography.titleMedium,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(18.dp),
+    )
 }
 
 @Composable
-fun ChoiceExercise(e: Exercise.Choice, onDone: (Boolean) -> Unit) {
+fun ChoiceExercise(e: Exercise.Choice, inARow: Int, onDone: (Boolean) -> Unit) {
     Quiz(
         options = e.options.indices.toList(),
         correct = e.answer,
         correctLabel = e.options[e.answer],
         explanation = e.explanation,
         onDone = onDone,
-        prompt = { Text(e.question, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold) },
+        inARow = inARow,
+        prompt = { Text(e.question, style = MaterialTheme.typography.headlineSmall) },
         option = { OptionText(e.options[it]) },
     )
 }
 
 @Composable
-fun IdentifyChordExercise(e: Exercise.IdentifyChord, chords: Map<String, Chord>, onDone: (Boolean) -> Unit) {
+fun IdentifyChordExercise(e: Exercise.IdentifyChord, chords: Map<String, Chord>, inARow: Int, onDone: (Boolean) -> Unit) {
     Quiz(
         options = e.options,
         correct = e.chord,
         correctLabel = chords.getValue(e.chord).name,
         explanation = null,
         onDone = onDone,
+        inARow = inARow,
+        grid = true,
         prompt = {
-            Text("Which chord is this?", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            ChordDiagram(chords.getValue(e.chord), Modifier.width(180.dp).align(Alignment.CenterHorizontally))
+            Text("Which chord is this?", style = MaterialTheme.typography.headlineSmall)
+            FunCard(Modifier.width(210.dp).align(Alignment.CenterHorizontally), padding = 12.dp) {
+                ChordDiagram(chords.getValue(e.chord), Modifier.fillMaxWidth())
+            }
         },
         option = { OptionText(chords.getValue(it).name) },
     )
 }
 
 @Composable
-fun FindDiagramExercise(e: Exercise.FindDiagram, chords: Map<String, Chord>, onDone: (Boolean) -> Unit) {
+fun FindDiagramExercise(e: Exercise.FindDiagram, chords: Map<String, Chord>, inARow: Int, onDone: (Boolean) -> Unit) {
     Quiz(
         options = e.options,
         correct = e.chord,
         correctLabel = "the highlighted diagram",
         explanation = null,
         onDone = onDone,
+        inARow = inARow,
         grid = true,
         prompt = {
-            Text(
-                "Which one is ${chords.getValue(e.chord).name}?",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-            )
+            Text("Which one is ${chords.getValue(e.chord).name}?", style = MaterialTheme.typography.headlineSmall)
         },
-        option = { ChordDiagram(chords.getValue(it), Modifier.fillMaxWidth().padding(8.dp)) },
+        option = { ChordDiagram(chords.getValue(it), Modifier.fillMaxWidth().padding(10.dp)) },
     )
 }
 
@@ -289,7 +387,7 @@ fun PracticeExercise(e: Exercise.Practice, onDone: () -> Unit) {
     }
 
     ExerciseLayout(bottom = { PrimaryButton("I did it", onClick = onDone) }) {
-        Text("Practice", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Kicker("Practice")
         Text(e.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text(e.text, style = MaterialTheme.typography.bodyLarge)
         if (e.tool == "tuner") {
@@ -365,17 +463,14 @@ fun ChangesExercise(
                     PrimaryButton("Start ${formatTime(exercise.seconds)}") { phase = ChangesPhase.Running }
                     TextButton(onClick = onSkip, modifier = Modifier.fillMaxWidth()) { Text("Skip for now") }
                 }
-                ChangesPhase.Running -> OutlinedButton(
-                    onClick = { phase = ChangesPhase.Counting },
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                ) { Text("Stop early") }
+                ChangesPhase.Running -> SecondaryButton("Stop early") { phase = ChangesPhase.Counting }
                 ChangesPhase.Counting -> PrimaryButton("Save", enabled = count != null && count in 0..300) {
                     onSave(count!!)
                 }
             }
         },
     ) {
-        Text("One-minute changes", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Kicker("One-minute changes")
         Text("${a.name} ↔ ${b.name}", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             listOf(a, b).forEach { c ->
@@ -461,10 +556,7 @@ fun StrumAlongExercise(e: Exercise.StrumAlong, chords: Map<String, Chord>, onDon
                     PrimaryButton("Start") { player.start(bars.size * e.beatsPerBar, e.bpm, e.beatsPerBar, listen && mic.granted) }
                     TextButton(onClick = onSkip, modifier = Modifier.fillMaxWidth()) { Text("Skip for now") }
                 }
-                Phase.CountIn, Phase.Playing -> OutlinedButton(
-                    onClick = { player.stopEarly() },
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                ) { Text("Stop") }
+                Phase.CountIn, Phase.Playing -> SecondaryButton("Stop") { player.stopEarly() }
                 Phase.Done -> {
                     PrimaryButton("Continue") { onDone(player.result?.percent) }
                     TextButton(onClick = { player.reset() }, modifier = Modifier.fillMaxWidth()) { Text("Try again") }
@@ -472,7 +564,7 @@ fun StrumAlongExercise(e: Exercise.StrumAlong, chords: Map<String, Chord>, onDon
             }
         },
     ) {
-        Text("Strum along", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Kicker("Strum along")
         Text(e.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         when (player.phase) {
             Phase.Ready -> {

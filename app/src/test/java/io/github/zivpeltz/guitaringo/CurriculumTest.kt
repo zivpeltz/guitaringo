@@ -26,16 +26,33 @@ class CurriculumTest {
     }
 
     @Test
-    fun `songs use only grade 1 chords and split bars evenly`() {
-        assertTrue(curriculum.songs.size >= 5)
+    fun `songs use known chords, split bars evenly and fit their patterns`() {
+        assertTrue(curriculum.songs.size >= 30)
+        assertEquals(curriculum.songs.size, curriculum.songs.map { it.id }.toSet().size)
+        curriculum.songs.forEach { song ->
+            assertTrue(song.id, curriculum.chords.keys.containsAll(song.chordIds))
+            assertTrue(song.id, song.level in 1..3)
+            song.bars.forEach { bar -> assertEquals(song.id, 0, song.beatsPerBar % bar.chords.size) }
+            if (song.pattern != null) assertEquals(song.id, song.beatsPerBar, song.strum?.beatsPerBar)
+            assertTrue(song.id, song.form.all { it in song.parts })
+        }
+        // Plenty to play with just the first grade's chords.
         val grade1 = curriculum.chords.values.filter { it.grade == 1 }.map { it.id }.toSet()
-        curriculum.songs.forEach { song -> assertTrue(song.id, grade1.containsAll(song.chordIds)) }
+        assertTrue(curriculum.songs.count { grade1.containsAll(it.chordIds) } >= 20)
         val sailor = curriculum.songs.first { it.id == "drunken_sailor" }
         val split = sailor.bars.first { it.chords.size == 2 }
         assertEquals("Dm", split.chordAt(1, 4))
         assertEquals("C", split.chordAt(2, 4))
         assertEquals("Verse", sailor.bars.first().partStart)
         assertEquals(32, sailor.bars.size)
+    }
+
+    @Test
+    fun `SONGS md explains every song`() {
+        val doc = File("../SONGS.md").readText()
+        curriculum.songs.forEach { song ->
+            assertTrue("${song.id} missing from SONGS.md", doc.contains("`${song.id}`") && doc.contains("| ${song.title} |"))
+        }
     }
 
     @Test

@@ -1,5 +1,22 @@
 package io.github.zivpeltz.guitaringo.ui.tools
 
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.translate
+import io.github.zivpeltz.guitaringo.ui.components.ChunkyButton
+import io.github.zivpeltz.guitaringo.ui.components.ChunkyOutlineButton
+import io.github.zivpeltz.guitaringo.ui.components.RoundButton
+import io.github.zivpeltz.guitaringo.ui.components.ToggleChip
+import io.github.zivpeltz.guitaringo.ui.theme.Fun
+import kotlin.math.PI
+import kotlin.math.cos
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -62,6 +79,8 @@ fun MetronomePanel(initialBpm: Int = 80, compact: Boolean = false) {
     var beatsPerBar by rememberSaveable { mutableIntStateOf(4) }
     var accent by rememberSaveable { mutableStateOf(true) }
     var inBar by remember { mutableIntStateOf(-1) }
+    /** Beats played so far, with the fraction: drives the pendulum. */
+    var beatPosition by remember { mutableFloatStateOf(0f) }
     val tap = remember { TapTempo() }
     val changingConfig = rememberIsChangingConfigurations()
 
@@ -77,6 +96,7 @@ fun MetronomePanel(initialBpm: Int = 80, compact: Boolean = false) {
         while (true) {
             withFrameMillis { }
             inBar = metronome.currentBeat()?.inBar ?: -1
+            beatPosition = (metronome.playedFrames().toDouble() / metronome.sampleRate * metronome.clicks.bpm / 60.0).toFloat()
         }
     }
     // Tempo and metre changes apply from the next click.
@@ -85,33 +105,33 @@ fun MetronomePanel(initialBpm: Int = 80, compact: Boolean = false) {
     LaunchedEffect(accent) { metronome.clicks.accent = accent }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 14.dp)) {
+        if (!compact && !Fun.reduceMotion) {
+            Pendulum(if (running) beatPosition else 0.5f, bpm, Modifier.align(Alignment.CenterHorizontally))
+        }
         BeatDots(beatsPerBar, inBar, dot = if (compact) 16.dp else 22.dp)
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FilledTonalIconButton(onClick = { bpm = (bpm - 1).coerceAtLeast(TapTempo.MIN_BPM) }) {
-                Icon(Icons.Filled.Remove, contentDescription = "Slower")
-            }
+            RoundButton("−", "Slower") { bpm = (bpm - 1).coerceAtLeast(TapTempo.MIN_BPM) }
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(120.dp)) {
-                Text("$bpm", style = if (compact) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold)
+                Text("$bpm", style = if (compact) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displayLarge)
                 Text("BPM", style = MaterialTheme.typography.labelLarge)
             }
-            FilledTonalIconButton(onClick = { bpm = (bpm + 1).coerceAtMost(TapTempo.MAX_BPM) }) {
-                Icon(Icons.Filled.Add, contentDescription = "Faster")
-            }
+            RoundButton("+", "Faster") { bpm = (bpm + 1).coerceAtMost(TapTempo.MAX_BPM) }
         }
         Slider(
             value = bpm.toFloat(),
             onValueChange = { bpm = it.toInt() },
             valueRange = TapTempo.MIN_BPM.toFloat()..TapTempo.MAX_BPM.toFloat(),
+            colors = SliderDefaults.colors(inactiveTrackColor = Fun.colors.locked),
         )
         if (!compact) {
             Text("Beats per bar", style = MaterialTheme.typography.labelLarge)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(2, 3, 4, 6).forEach { n ->
-                    FilterChip(selected = beatsPerBar == n, onClick = { beatsPerBar = n }, label = { Text("$n") })
+                    ToggleChip("$n", beatsPerBar == n) { beatsPerBar = n }
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -120,12 +140,8 @@ fun MetronomePanel(initialBpm: Int = 80, compact: Boolean = false) {
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(onClick = { running = !running }, modifier = Modifier.weight(1f).height(52.dp)) {
-                Text(if (running) "Stop" else "Start")
-            }
-            OutlinedButton(onClick = { tap.tap(System.currentTimeMillis())?.let { bpm = it } }, modifier = Modifier.weight(1f).height(52.dp)) {
-                Text("Tap tempo")
-            }
+            ChunkyButton(if (running) "Stop" else "Start", onClick = { running = !running }, modifier = Modifier.weight(1f))
+            ChunkyOutlineButton("Tap tempo", onClick = { tap.tap(System.currentTimeMillis())?.let { bpm = it } }, modifier = Modifier.weight(1f))
         }
         if (!compact) {
             Text(
@@ -134,5 +150,49 @@ fun MetronomePanel(initialBpm: Int = 80, compact: Boolean = false) {
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
+    }
+}
+
+/**
+ * A wind-up metronome: the arm swings from side to side, reaching an end on every click. The
+ * weight sits lower on the arm for faster tempos, as on a real one.
+ */
+@Composable
+private fun Pendulum(beatPosition: Float, bpm: Int, modifier: Modifier = Modifier) {
+    val body = MaterialTheme.colorScheme.primary
+    val bodyLip = Fun.colors.primaryLip
+    val face = MaterialTheme.colorScheme.surfaceContainerLowest
+    val arm = Fun.colors.ink
+    val weight = Fun.colors.sun
+    Canvas(modifier.width(170.dp).height(190.dp)) {
+        val w = size.width
+        val h = size.height
+        val case = Path().apply {
+            moveTo(w * 0.36f, 0f)
+            lineTo(w * 0.64f, 0f)
+            lineTo(w * 0.95f, h)
+            lineTo(w * 0.05f, h)
+            close()
+        }
+        translate(top = 6.dp.toPx()) { drawPath(case, bodyLip) }
+        drawPath(case, body)
+        val inner = Path().apply {
+            moveTo(w * 0.41f, h * 0.07f)
+            lineTo(w * 0.59f, h * 0.07f)
+            lineTo(w * 0.80f, h * 0.80f)
+            lineTo(w * 0.20f, h * 0.80f)
+            close()
+        }
+        drawPath(inner, face)
+        // At a whole beat the arm is at one end; it passes the middle halfway between clicks.
+        val swing = cos(PI * beatPosition).toFloat()
+        val pivot = Offset(w / 2, h * 0.86f)
+        rotate(swing * 24f, pivot) {
+            drawLine(arm, pivot, Offset(w / 2, h * 0.05f), 5.dp.toPx(), StrokeCap.Round)
+            val t = 0.25f + 0.55f * ((bpm - TapTempo.MIN_BPM).toFloat() / (TapTempo.MAX_BPM - TapTempo.MIN_BPM))
+            val y = h * 0.05f + (pivot.y - h * 0.05f) * t
+            drawRoundRect(weight, Offset(w / 2 - 14.dp.toPx(), y - 9.dp.toPx()), Size(28.dp.toPx(), 18.dp.toPx()), CornerRadius(6.dp.toPx()))
+        }
+        drawCircle(arm, 7.dp.toPx(), pivot)
     }
 }

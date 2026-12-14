@@ -1,5 +1,6 @@
 package io.github.zivpeltz.guitaringo.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import kotlinx.serialization.Serializable
@@ -68,4 +69,22 @@ data class LessonCompletion(
     val timesCompleted: Int,
     /** Fewest mistakes in any run of the lesson. */
     val bestMistakes: Int,
+    /** Skipped by someone who already knew it: counts for unlocking, not for achievements. */
+    @ColumnInfo(defaultValue = "0") val skipped: Boolean = false,
 )
+
+/** A chord chart the player typed in for a song they're learning. Stays on the phone. */
+@Serializable
+@Entity(tableName = "my_song")
+data class MySong(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val title: String,
+    val bpm: Int,
+    val beatsPerBar: Int,
+    /** Bars like "G | C | D | G". */
+    val chart: String,
+    val createdAt: Long,
+)
+
+/** Times played and best timing score for one song. */
+data class SongStat(val exerciseId: String, val plays: Int, val best: Int?)

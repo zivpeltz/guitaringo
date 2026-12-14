@@ -1,5 +1,6 @@
 package io.github.zivpeltz.guitaringo.data
 
+import io.github.zivpeltz.guitaringo.domain.PathLogic
 import androidx.room.withTransaction
 import io.github.zivpeltz.guitaringo.data.curriculum.Curriculum
 import io.github.zivpeltz.guitaringo.data.db.Achievement
@@ -8,6 +9,8 @@ import io.github.zivpeltz.guitaringo.data.db.ChangeRecord
 import io.github.zivpeltz.guitaringo.data.db.DailyActivity
 import io.github.zivpeltz.guitaringo.data.db.ExerciseResult
 import io.github.zivpeltz.guitaringo.data.db.LessonCompletion
+import io.github.zivpeltz.guitaringo.data.db.MySong
+import io.github.zivpeltz.guitaringo.data.db.SongStat
 import io.github.zivpeltz.guitaringo.data.db.UnitProgress
 import io.github.zivpeltz.guitaringo.domain.AchievementDef
 import io.github.zivpeltz.guitaringo.domain.AchievementStats
@@ -58,13 +61,16 @@ class ProgressRepository(private val db: AppDatabase) {
         if (lessonId != null) {
             val old = dao.getCompletion(lessonId)
             dao.upsertCompletion(
-                LessonCompletion(
-                    lessonId = lessonId,
-                    firstCompletedAt = old?.firstCompletedAt ?: now,
-                    lastCompletedAt = now,
-                    timesCompleted = (old?.timesCompleted ?: 0) + 1,
-                    bestMistakes = minOf(old?.bestMistakes ?: mistakes, mistakes),
-                ),
+                // A skipped lesson done for real starts its record afresh.
+                if (old == null || old.skipped) {
+                    LessonCompletion(lessonId, now, now, timesCompleted = 1, bestMistakes = mistakes)
+                } else {
+                    old.copy(
+                        lastCompletedAt = now,
+                        timesCompleted = old.timesCompleted + 1,
+                        bestMistakes = minOf(old.bestMistakes, mistakes),
+                    )
+                },
             )
         }
         unitIds.forEach { id ->
@@ -117,6 +123,39 @@ class ProgressRepository(private val db: AppDatabase) {
         xp to addToDay(xp, seconds, goalSeconds, today)
     }
 
+    /**
+     * Jump ahead: every lesson before [lessonId] that isn't done yet is marked as skipped, so
+     * [lessonId] opens. Earns no XP. Returns how many lessons were skipped.
+     */
+    suspend fun skipTo(curriculum: Curriculum, lessonId: String, now: Long = System.currentTimeMillis()): Int =
+        db.withTransaction {
+            val done = dao.allCompletions().map { it.lessonId }.toSet()
+            val skip = PathLogic.lessonsToSkip(curriculum.units, done, lessonId)
+            for (id in skip) {
+                dao.upsertCompletion(LessonCompletion(id, now, now, timesCompleted = 0, bestMistakes = 0, skipped = true))
+            }
+            val count = skip.size
+            curriculum.unitOfLesson(lessonId)?.let { unit ->
+                val progress = dao.getUnit(unit.id) ?: UnitProgress(unit.id)
+                dao.upsertUnit(progress.copy(unlocked = true))
+            }
+            count
+        }
+
+    /** Puts skipped lessons of [unitIds] back to not done. */
+    suspend fun undoSkips(curriculum: Curriculum, unitIds: Collection<String>) {
+        val ids = curriculum.units.filter { it.id in unitIds }.flatMap { it.lessons }.map { it.id }
+        dao.deleteSkipped(ids)
+    }
+
+    val songStats: Flow<Map<String, SongStat>> =
+        dao.observeSongStats().map { list -> list.associateBy { it.exerciseId.removePrefix("song:") } }
+    val mySongs: Flow<List<MySong>> = dao.observeMySongs()
+
+    suspend fun getMySong(id: Long): MySong? = dao.getMySong(id)
+    suspend fun saveMySong(song: MySong): Long = dao.saveMySong(song)
+    suspend fun deleteMySong(id: Long) = dao.deleteMySong(id)
+
     /** For people who already know a unit's material: open it without finishing the one before. */
     suspend fun unlockUnit(unitId: String) {
         val unit = dao.getUnit(unitId) ?: UnitProgress(unitId)
@@ -145,14 +184,20 @@ class ProgressRepository(private val db: AppDatabase) {
         now: Long = System.currentTimeMillis(),
     ): List<AchievementDef> {
         val days = dao.allDays()
-        val completions = dao.allCompletions().associateBy { it.lessonId }
+        val all = dao.allCompletions()
+        val completions = all.associateBy { it.lessonId }
+        val done = all.filterNot { it.skipped }
+        val examsPassed = curriculum.units.groupBy { it.grade }.filter { (_, units) ->
+            val exam = units.last().lessons.last()
+            exam.exam && done.any { it.lessonId == exam.id }
+        }.keys
         val gradableLessons = curriculum.units.flatMap { it.lessons }
             .filter { l -> l.exercises.any { it.gradable } }.map { it.id }.toSet()
         val completedUnits = curriculum.units
             .filter { u -> u.lessons.all { it.id in completions } }.map { it.id }.toSet()
         val stats = AchievementStats(
-            lessonsCompleted = completions.size,
-            perfectLessons = completions.values.count { it.bestMistakes == 0 && it.lessonId in gradableLessons },
+            lessonsCompleted = done.size,
+            perfectLessons = done.count { it.bestMistakes == 0 && it.lessonId in gradableLessons },
             longestStreak = streakFor(days, goalSeconds).longest,
             bestChangesPerMinute = dao.bestChangesOverall() ?: 0,
             totalXp = days.sumOf { it.xp },
@@ -161,6 +206,7 @@ class ProgressRepository(private val db: AppDatabase) {
             unitsByGrade = curriculum.units.groupBy { it.grade }.mapValues { (_, us) -> us.map { it.id }.toSet() },
             songsCompleted = dao.songsCompleted(),
             bestRhythmPercent = dao.bestRhythmPercent() ?: 0,
+            examsPassed = examsPassed,
         )
         val new = Achievements.earned(stats) - dao.achievementIds().toSet()
         new.forEach { dao.unlockAchievement(Achievement(it, now)) }

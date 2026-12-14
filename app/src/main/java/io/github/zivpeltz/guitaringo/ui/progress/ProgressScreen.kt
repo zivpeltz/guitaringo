@@ -1,5 +1,18 @@
 package io.github.zivpeltz.guitaringo.ui.progress
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import io.github.zivpeltz.guitaringo.ui.components.FunCard
+import io.github.zivpeltz.guitaringo.ui.components.Pill
+import io.github.zivpeltz.guitaringo.ui.components.ProgressPill
+import io.github.zivpeltz.guitaringo.ui.components.StatBubble
+import io.github.zivpeltz.guitaringo.ui.theme.Fun
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,7 +89,7 @@ class ProgressViewModel(container: AppContainer) : ViewModel() {
             week = week,
             goalMinutes = settings.dailyGoalMinutes,
             totalMinutes = days.sumOf { it.practiceSeconds } / 60,
-            lessonsCompleted = completions.size,
+            lessonsCompleted = completions.values.count { !it.skipped },
             records = records.sortedByDescending { it.bestPerMinute },
             unlocked = achievements.map { it.id }.toSet(),
         )
@@ -97,23 +110,38 @@ fun ProgressScreen(onOpenSettings: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Progress", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("Progress", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
             IconButton(onClick = onOpenSettings) { Icon(Icons.Filled.Settings, contentDescription = "Settings") }
         }
 
         Section("Streak") {
             val s = state.today.streak
-            Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                Stat("🔥 ${s.current}", "current")
-                Stat("🏔️ ${s.longest}", "longest")
-                Stat("🧊 ${s.freezes}", "freezes")
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                StatBubble("🔥", "${s.current}", "Current", MaterialTheme.colorScheme.primary, Modifier.weight(1f))
+                StatBubble("🏔️", "${s.longest}", "Longest", MaterialTheme.colorScheme.tertiary, Modifier.weight(1f))
+                StatBubble("🧊", "${s.freezes}", "Freezes", MaterialTheme.colorScheme.secondary, Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                 state.week.forEach { (date, _, met) ->
                     val frozen = date in s.frozenDays
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(date.dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.getDefault()), style = MaterialTheme.typography.labelMedium)
-                        Text(if (met) "🔥" else if (frozen) "🧊" else "·", style = MaterialTheme.typography.titleLarge)
+                        Box(
+                            Modifier
+                                .padding(top = 4.dp)
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    when {
+                                        met -> MaterialTheme.colorScheme.primaryContainer
+                                        frozen -> MaterialTheme.colorScheme.secondaryContainer
+                                        else -> Fun.colors.locked
+                                    },
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(if (met) "🔥" else if (frozen) "🧊" else "", style = MaterialTheme.typography.titleMedium)
+                        }
                     }
                 }
             }
@@ -124,9 +152,9 @@ fun ProgressScreen(onOpenSettings: () -> Unit) {
         }
 
         Section("Level ${state.today.level.level}") {
-            LinearProgressIndicator(
-                progress = { state.today.level.xpIntoLevel.toFloat() / state.today.level.xpForNext },
-                modifier = Modifier.fillMaxWidth().height(10.dp),
+            ProgressPill(
+                state.today.level.xpIntoLevel.toFloat() / state.today.level.xpForNext,
+                color = MaterialTheme.colorScheme.tertiary,
             )
             Text(
                 "${state.today.level.xpIntoLevel} / ${state.today.level.xpForNext} XP to level ${state.today.level.level + 1} · ${state.today.totalXp} XP total",
@@ -149,7 +177,7 @@ fun ProgressScreen(onOpenSettings: () -> Unit) {
             state.records.forEach { r ->
                 Row(Modifier.fillMaxWidth()) {
                     Text("${r.chordA} ↔ ${r.chordB}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                    Text("${r.bestPerMinute} / min", fontWeight = FontWeight.Bold)
+                    Pill("${r.bestPerMinute} / min", Fun.colors.goodContainer, Fun.colors.goodInk)
                 }
             }
         }
@@ -159,12 +187,23 @@ fun ProgressScreen(onOpenSettings: () -> Unit) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { a ->
                         val has = a.id in state.unlocked
-                        Card(Modifier.weight(1f).alpha(if (has) 1f else 0.45f)) {
-                            Column(Modifier.padding(10.dp)) {
-                                Text(if (has) a.emoji else "🔒", style = MaterialTheme.typography.titleLarge)
-                                Text(a.title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
-                                Text(a.description, style = MaterialTheme.typography.bodySmall)
-                            }
+                        Column(
+                            Modifier.weight(1f).padding(vertical = 4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Medal(a.emoji, has)
+                            Text(
+                                a.title,
+                                style = MaterialTheme.typography.titleSmall,
+                                textAlign = TextAlign.Center,
+                                color = if (has) MaterialTheme.colorScheme.onSurface else Fun.colors.inkSoft,
+                            )
+                            Text(
+                                a.description,
+                                style = MaterialTheme.typography.bodySmall,
+                                textAlign = TextAlign.Center,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                     }
                     if (row.size == 1) Box(Modifier.weight(1f))
@@ -176,10 +215,41 @@ fun ProgressScreen(onOpenSettings: () -> Unit) {
 
 @Composable
 private fun Section(title: String, content: @Composable () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            content()
+    FunCard {
+        Text(title, style = MaterialTheme.typography.titleLarge)
+        content()
+    }
+}
+
+/** A round medal with a ribbon: shiny when earned, grey with a lock when not. */
+@Composable
+private fun Medal(emoji: String, earned: Boolean) {
+    val ring = if (earned) Fun.colors.sun else Fun.colors.locked
+    val ribbonA = if (earned) MaterialTheme.colorScheme.primary else Fun.colors.lockedLip
+    val ribbonB = if (earned) MaterialTheme.colorScheme.secondary else Fun.colors.lockedLip
+    val face = if (earned) MaterialTheme.colorScheme.surfaceContainerLowest else Fun.colors.locked
+    Box(Modifier.size(width = 76.dp, height = 84.dp), contentAlignment = Alignment.TopCenter) {
+        Canvas(Modifier.matchParentSize()) {
+            val w = size.width
+            // Ribbon tails.
+            val left = Path().apply {
+                moveTo(w * 0.32f, size.height * 0.55f); lineTo(w * 0.22f, size.height); lineTo(w * 0.36f, size.height * 0.9f)
+                lineTo(w * 0.47f, size.height * 0.98f); lineTo(w * 0.5f, size.height * 0.6f); close()
+            }
+            val right = Path().apply {
+                moveTo(w * 0.68f, size.height * 0.55f); lineTo(w * 0.78f, size.height); lineTo(w * 0.64f, size.height * 0.9f)
+                lineTo(w * 0.53f, size.height * 0.98f); lineTo(w * 0.5f, size.height * 0.6f); close()
+            }
+            drawPath(left, ribbonA)
+            drawPath(right, ribbonB)
+            val r = w * 0.40f
+            val c = Offset(w / 2, r + 2f)
+            drawCircle(Color.Black.copy(alpha = 0.12f), r, c + Offset(0f, 4.dp.toPx()))
+            drawCircle(ring, r, c)
+            drawCircle(face, r * 0.78f, c)
+        }
+        Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
+            Text(if (earned) emoji else "🔒", style = MaterialTheme.typography.headlineMedium)
         }
     }
 }

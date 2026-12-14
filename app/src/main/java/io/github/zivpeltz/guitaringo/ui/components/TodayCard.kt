@@ -1,5 +1,6 @@
 package io.github.zivpeltz.guitaringo.ui.components
 
+import io.github.zivpeltz.guitaringo.ui.theme.Fun
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -7,12 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -62,52 +58,41 @@ fun TodayCard(
     onContinue: () -> Unit,
     onLogPractice: () -> Unit,
 ) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(if (status.streak.todayDone) "🔥" else "🪵", style = MaterialTheme.typography.headlineLarge)
-                Column(Modifier.padding(start = 8.dp).weight(1f)) {
-                    Text(
-                        "${status.streak.current}-day streak",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Text(
-                        when {
-                            status.streak.todayDone -> "Goal done for today. Nice!"
-                            status.streak.inDanger -> "Practise today to keep it going"
-                            else -> "Meet today's goal to start one"
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-                Column(horizontalAlignment = Alignment.End) {
-                    Text("Level ${status.level.level}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+    FunCard(spacing = 12.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            StreakFlame(lit = status.streak.todayDone, goalProgress = status.goalProgress)
+            Column(Modifier.padding(start = 14.dp).weight(1f)) {
+                Text(
+                    "${status.streak.current}-day streak",
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+                Text(
+                    when {
+                        status.streak.todayDone -> "Goal done for today. Nice!"
+                        status.streak.inDanger -> "Practise today to keep it going"
+                        else -> "Meet today's goal to start one"
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Pill("⭐ Level ${status.level.level}", MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer)
                     if (status.streak.freezes > 0) {
-                        Text("🧊 ×${status.streak.freezes}", style = MaterialTheme.typography.bodyMedium)
+                        Pill("🧊 ×${status.streak.freezes}", MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
                     }
                 }
             }
-            Text(
-                if (status.todaySeconds >= status.goalSeconds) "Today: ${status.todaySeconds / 60} min, goal met ✓ · +${status.xpToday} XP"
-                else "Today: ${status.todaySeconds / 60} of ${status.goalSeconds / 60} min · +${status.xpToday} XP",
-                style = MaterialTheme.typography.labelLarge,
-            )
-            LinearProgressIndicator(
-                progress = { status.goalProgress },
-                modifier = Modifier.fillMaxWidth().height(8.dp),
-                trackColor = MaterialTheme.colorScheme.surface,
-            )
-            Spacer(Modifier.height(2.dp))
-            if (nextLessonTitle != null) {
-                Button(onClick = onContinue, modifier = Modifier.fillMaxWidth()) {
-                    Text("Continue: $nextLessonTitle", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-            OutlinedButton(onClick = onLogPractice, modifier = Modifier.fillMaxWidth()) { Text("Practice timer") }
         }
+        Text(
+            if (status.todaySeconds >= status.goalSeconds) "Today: ${status.todaySeconds / 60} min, goal met ✓ · +${status.xpToday} XP"
+            else "Today: ${status.todaySeconds / 60} of ${status.goalSeconds / 60} min · +${status.xpToday} XP",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        ProgressPill(status.goalProgress, color = Fun.colors.sun)
+        if (nextLessonTitle != null) {
+            ChunkyButton("Continue: $nextLessonTitle", onClick = onContinue, leading = "▶")
+        }
+        ChunkyOutlineButton("Practice timer", onClick = onLogPractice, leading = "⏱️")
     }
 }

@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -27,6 +28,11 @@ data class Settings(
     val saveRecordings: Boolean = false,
     val soundEffects: Boolean = true,
     val haptics: Boolean = true,
+    /** Whether the "where are you?" start-point question has been shown. */
+    val startPointAsked: Boolean = false,
+    val favouriteSongs: Set<String> = emptySet(),
+    /** Turn off decorative animation (also off when the system's animations are off). */
+    val reduceMotion: Boolean = false,
 ) {
     val goalSeconds: Int get() = dailyGoalMinutes * 60
 }
@@ -42,6 +48,9 @@ class SettingsRepository(private val context: Context) {
         val saveRecordings = booleanPreferencesKey("save_recordings")
         val soundEffects = booleanPreferencesKey("sound_effects")
         val haptics = booleanPreferencesKey("haptics")
+        val startPointAsked = booleanPreferencesKey("start_point_asked")
+        val favouriteSongs = stringSetPreferencesKey("favourite_songs")
+        val reduceMotion = booleanPreferencesKey("reduce_motion")
     }
 
     val settings: Flow<Settings> = context.dataStore.data.map { p ->
@@ -55,6 +64,9 @@ class SettingsRepository(private val context: Context) {
             saveRecordings = p[Keys.saveRecordings] ?: false,
             soundEffects = p[Keys.soundEffects] ?: true,
             haptics = p[Keys.haptics] ?: true,
+            startPointAsked = p[Keys.startPointAsked] ?: false,
+            favouriteSongs = p[Keys.favouriteSongs] ?: emptySet(),
+            reduceMotion = p[Keys.reduceMotion] ?: false,
         )
     }
 
@@ -80,6 +92,18 @@ class SettingsRepository(private val context: Context) {
         it[Keys.saveRecordings] = s.saveRecordings
         it[Keys.soundEffects] = s.soundEffects
         it[Keys.haptics] = s.haptics
+        it[Keys.startPointAsked] = s.startPointAsked
+        it[Keys.favouriteSongs] = s.favouriteSongs
+        it[Keys.reduceMotion] = s.reduceMotion
+    }
+
+    suspend fun markStartPointAsked() = context.dataStore.edit { it[Keys.startPointAsked] = true }
+
+    suspend fun setReduceMotion(on: Boolean) = context.dataStore.edit { it[Keys.reduceMotion] = on }
+
+    suspend fun toggleFavourite(songId: String) = context.dataStore.edit {
+        val now = it[Keys.favouriteSongs] ?: emptySet()
+        it[Keys.favouriteSongs] = if (songId in now) now - songId else now + songId
     }
 
     suspend fun setSoundEffects(on: Boolean) = context.dataStore.edit { it[Keys.soundEffects] = on }

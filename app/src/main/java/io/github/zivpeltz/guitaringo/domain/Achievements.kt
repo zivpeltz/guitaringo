@@ -15,6 +15,8 @@ data class AchievementStats(
     val songsCompleted: Int = 0,
     /** Best percent on the beat in a strum-along or song, if any were scored. */
     val bestRhythmPercent: Int = 0,
+    /** Grades whose exam was passed (not skipped). Null = don't check (older callers). */
+    val examsPassed: Set<Int>? = null,
 )
 
 object Achievements {
@@ -56,7 +58,8 @@ object Achievements {
         if (s.practiceSeconds >= 36000) add("practice_10h")
         if ("g1u6" in s.completedUnits) add("all_8_chords")
         for ((grade, units) in s.unitsByGrade) {
-            if (grade in 1..3 && units.isNotEmpty() && s.completedUnits.containsAll(units)) add("grade_$grade")
+            val examOk = s.examsPassed?.contains(grade) ?: true
+            if (grade in 1..3 && units.isNotEmpty() && s.completedUnits.containsAll(units) && examOk) add("grade_$grade")
         }
         if (s.songsCompleted >= 1) add("first_song")
         if (s.bestRhythmPercent >= 90) add("on_the_beat")
