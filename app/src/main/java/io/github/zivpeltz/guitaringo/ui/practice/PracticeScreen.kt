@@ -88,7 +88,7 @@ private fun ChangesPicker(onStart: (String, String) -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("⚡  One-minute changes", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text("Pick any two chords and see how many clean changes you can make in a minute.")
+            Text("Pick any two chords and see how many clean changes you can make in a minute.", style = MaterialTheme.typography.bodyMedium)
             listOf("First chord" to a, "Second chord" to b).forEachIndexed { row, (label, selected) ->
                 Text(label, style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

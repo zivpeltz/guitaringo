@@ -30,7 +30,7 @@ import io.github.zivpeltz.guitaringo.ui.path.PathScreen
 import io.github.zivpeltz.guitaringo.ui.practice.PracticeScreen
 import io.github.zivpeltz.guitaringo.ui.practice.PracticeTimerScreen
 import io.github.zivpeltz.guitaringo.ui.progress.ProgressScreen
-import io.github.zivpeltz.guitaringo.ui.screens.TunerScreen
+import io.github.zivpeltz.guitaringo.ui.tuner.TunerScreen
 import io.github.zivpeltz.guitaringo.ui.settings.SettingsScreen
 import kotlinx.serialization.Serializable
 import kotlin.reflect.KClass

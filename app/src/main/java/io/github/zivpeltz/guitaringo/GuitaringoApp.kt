@@ -17,6 +17,8 @@ class GuitaringoApp : Application() {
         container.appScope.launch {
             val s = container.settings.current()
             Reminders.schedule(this@GuitaringoApp, s.reminderEnabled, s.reminderHour, s.reminderMinute)
+            // Picks up achievements earned before they existed (e.g. after an app update).
+            container.progress.unlockAchievements(container.curriculum.get(), s.goalSeconds)
         }
     }
 }

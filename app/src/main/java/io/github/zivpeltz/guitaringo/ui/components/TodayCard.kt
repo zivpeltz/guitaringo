@@ -101,14 +101,12 @@ fun TodayCard(
                 trackColor = MaterialTheme.colorScheme.surface,
             )
             Spacer(Modifier.height(2.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (nextLessonTitle != null) {
-                    Button(onClick = onContinue, modifier = Modifier.weight(1f)) {
-                        Text("Continue: $nextLessonTitle", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
+            if (nextLessonTitle != null) {
+                Button(onClick = onContinue, modifier = Modifier.fillMaxWidth()) {
+                    Text("Continue: $nextLessonTitle", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                OutlinedButton(onClick = onLogPractice) { Text("Practice timer") }
             }
+            OutlinedButton(onClick = onLogPractice, modifier = Modifier.fillMaxWidth()) { Text("Practice timer") }
         }
     }
 }

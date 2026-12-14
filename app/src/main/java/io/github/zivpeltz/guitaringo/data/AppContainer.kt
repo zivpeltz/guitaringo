@@ -1,6 +1,9 @@
 package io.github.zivpeltz.guitaringo.data
 
 import android.content.Context
+import io.github.zivpeltz.guitaringo.audio.AudioInput
+import io.github.zivpeltz.guitaringo.audio.MicInput
+import io.github.zivpeltz.guitaringo.audio.SyntheticInput
 import io.github.zivpeltz.guitaringo.data.curriculum.CurriculumRepository
 import io.github.zivpeltz.guitaringo.data.db.AppDatabase
 import io.github.zivpeltz.guitaringo.data.settings.SettingsRepository
@@ -20,4 +23,9 @@ class AppContainer(context: Context) {
     val settings: SettingsRepository by lazy { SettingsRepository(appContext) }
     val curriculum: CurriculumRepository by lazy { CurriculumRepository(appContext.assets) }
     val progress: ProgressRepository by lazy { ProgressRepository(database) }
+
+    /** Debug builds only: test tones instead of the microphone (see MainActivity). */
+    var syntheticAudio: SyntheticInput? = null
+
+    fun audioInput(): AudioInput = syntheticAudio ?: MicInput(appContext)
 }

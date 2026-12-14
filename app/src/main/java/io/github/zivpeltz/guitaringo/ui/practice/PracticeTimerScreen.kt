@@ -94,6 +94,8 @@ class PracticeTimerViewModel(private val container: AppContainer) : ViewModel() 
     }
 }
 
+fun minutes(n: Int) = if (n == 1) "1 minute" else "$n minutes"
+
 @Composable
 fun PracticeTimerScreen(onClose: () -> Unit) {
     val container = appContainer()
@@ -147,7 +149,7 @@ fun PracticeTimerScreen(onClose: () -> Unit) {
                 }
             } else {
                 Text("🎸", style = MaterialTheme.typography.displayLarge)
-                Text("Saved ${saved.seconds / 60} minutes", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text("Saved " + minutes(saved.seconds / 60), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Text("+${saved.xp} XP", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleLarge)
                 if (saved.goalJustMet) {
                     Text("🔥 Daily goal done! Streak: ${saved.streak}", style = MaterialTheme.typography.titleMedium)

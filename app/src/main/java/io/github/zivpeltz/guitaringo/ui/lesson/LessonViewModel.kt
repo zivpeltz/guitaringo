@@ -55,6 +55,8 @@ sealed interface LessonUi {
         val isRetry: Boolean,
     ) : LessonUi
     data class Finished(
+        /** "Lesson complete!", "Review complete!" or "Drill complete!" */
+        val headline: String,
         val xp: Int,
         val mistakes: Int,
         val gradable: Int,
@@ -140,7 +142,10 @@ class LessonViewModel(
         }
     }
 
-    fun submit(correct: Boolean, score: Int = if (correct) 1 else 0) {
+    /** Skip a practice step: moves on without XP for it. */
+    fun skip() = submit(correct = false, score = 0, skipped = true)
+
+    fun submit(correct: Boolean, score: Int = if (correct) 1 else 0, skipped: Boolean = false) {
         val e = engine ?: return
         val index = e.currentIndex ?: return
         val now = System.currentTimeMillis()
@@ -152,7 +157,7 @@ class LessonViewModel(
             durationSec = ((now - exerciseStartedAt) / 1000).toInt(),
         )
         exerciseStartedAt = now
-        e.submit(correct)
+        e.submit(correct, skipped)
         if (e.isFinished) finish(e) else publish()
     }
 
@@ -179,7 +184,12 @@ class LessonViewModel(
         val xp = e.xp()
         // Cap time per lesson so a lesson left open overnight doesn't count as practice.
         val seconds = ((System.currentTimeMillis() - startedAt) / 1000).toInt().coerceAtMost(30 * 60)
-        val summary = LessonUi.Finished(xp, e.mistakes, e.gradableCount)
+        val headline = when (source) {
+            is LessonSource.CurriculumLesson -> "Lesson complete!"
+            is LessonSource.Review -> "Review complete!"
+            is LessonSource.ChangesDrill -> "Drill complete!"
+        }
+        val summary = LessonUi.Finished(headline, xp, e.mistakes, e.gradableCount)
         ui = summary
         val completedLesson = (source as? LessonSource.CurriculumLesson)?.id
         val unitIds = origins.mapNotNull { it.unitId }.toSet()

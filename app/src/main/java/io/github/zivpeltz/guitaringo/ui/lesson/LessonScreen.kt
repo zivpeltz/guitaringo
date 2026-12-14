@@ -89,7 +89,7 @@ private fun ExerciseContent(exercise: Exercise, vm: LessonViewModel) {
             chords = chords,
             loadBest = { a, b -> vm.bestChanges(a, b) },
             onSave = { count -> vm.submitChanges(exercise.chords[0], exercise.chords[1], count, exercise.seconds) },
-            onSkip = { vm.submit(true) },
+            onSkip = { vm.skip() },
         )
     }
 }
@@ -102,7 +102,7 @@ private fun FinishedScreen(ui: LessonUi.Finished, onClose: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(if (ui.mistakes == 0) "🎉" else "🎸", style = MaterialTheme.typography.displayLarge)
-        Text("Lesson complete!", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Text(ui.headline, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Text(
             "+${ui.xp} XP",
             style = MaterialTheme.typography.headlineSmall,

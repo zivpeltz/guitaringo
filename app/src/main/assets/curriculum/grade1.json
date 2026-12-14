@@ -49,9 +49,9 @@
           "title": "Tuning and posture",
           "exercises": [
             { "type": "info", "title": "Tune every time",
-              "text": "Strings drift out of tune all the time. Tune every time you pick up the guitar, before anything else. A clip-on tuner or any tuner app works; Guitaringo will get its own tuner soon." },
+              "text": "Strings drift out of tune all the time. Tune every time you pick up the guitar, before anything else. Guitaringo has a tuner built in (the Tuner tab), or use a clip-on tuner." },
             { "type": "practice", "title": "Tune all six strings",
-              "text": "Tune each string to E A D G B E, thickest to thinnest. If a note is too high, loosen the string and come back up to it: tuning up to a note holds better than tuning down.", "seconds": 180 },
+              "text": "Pluck one string at a time and turn its tuning peg until the needle sits in the green. If a note is too high, loosen the string and come back up to it: tuning up to a note holds better than tuning down.", "seconds": 180, "tool": "tuner" },
             { "type": "info", "title": "Relaxed posture",
               "text": "Sit up straight with the guitar close to your body. Keep your fretting thumb roughly behind the neck, your wrist loose, and your shoulders down. If anything hurts, stop and shake it out. Tension is the enemy of clean chords." },
             { "type": "choice", "question": "When should you tune your guitar?",

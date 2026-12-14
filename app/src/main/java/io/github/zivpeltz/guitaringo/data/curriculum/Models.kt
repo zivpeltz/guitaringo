@@ -94,7 +94,13 @@ sealed class Exercise {
     /** Play something on the guitar for a while, with an optional timer. */
     @Serializable
     @SerialName("practice")
-    data class Practice(val title: String, val text: String, val seconds: Int) : Exercise()
+    data class Practice(
+        val title: String,
+        val text: String,
+        val seconds: Int,
+        /** Optional tool shown in the step: "tuner". */
+        val tool: String? = null,
+    ) : Exercise()
 
     /** The one-minute changes drill: switch between two chords and count the changes. */
     @Serializable

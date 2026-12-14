@@ -14,6 +14,8 @@ data class Curriculum(
 }
 
 object CurriculumParser {
+    val TOOLS = setOf("tuner")
+
     private val json = Json { ignoreUnknownKeys = true }
 
     /** Parses chords.json plus every unit file (already ordered). */
@@ -60,7 +62,10 @@ object CurriculumParser {
                             if (e.chords.size != 2) errors += "$where: changes needs exactly 2 chords"
                             e.chords.forEach { chordRef(where, it) }
                         }
-                        is Exercise.Practice -> if (e.seconds <= 0) errors += "$where: seconds must be > 0"
+                        is Exercise.Practice -> {
+                            if (e.seconds <= 0) errors += "$where: seconds must be > 0"
+                            if (e.tool != null && e.tool !in TOOLS) errors += "$where: unknown tool '${e.tool}'"
+                        }
                         is Exercise.Info -> Unit
                     }
                 }

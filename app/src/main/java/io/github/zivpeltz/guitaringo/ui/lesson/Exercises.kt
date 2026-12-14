@@ -46,6 +46,7 @@ import io.github.zivpeltz.guitaringo.data.curriculum.Chord
 import io.github.zivpeltz.guitaringo.data.curriculum.Exercise
 import io.github.zivpeltz.guitaringo.domain.ChordTheory
 import io.github.zivpeltz.guitaringo.ui.components.ChordDiagram
+import io.github.zivpeltz.guitaringo.ui.tuner.TunerPanel
 import kotlinx.coroutines.delay
 
 private val CorrectColor = Color(0xFF2E7D32)
@@ -283,6 +284,10 @@ fun PracticeExercise(e: Exercise.Practice, onDone: () -> Unit) {
         Text("Practice", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         Text(e.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text(e.text, style = MaterialTheme.typography.bodyLarge)
+        if (e.tool == "tuner") {
+            TunerPanel(compact = true)
+            return@ExerciseLayout
+        }
         Text(
             formatTime(remaining),
             style = MaterialTheme.typography.displayLarge,

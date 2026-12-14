@@ -158,15 +158,19 @@ for any chord pair, Progress tab (streak, level, 7-day chart, records, achieveme
 first-launch welcome screen with disclaimer, daily reminder notification (AlarmManager, rescheduled
 on boot). Verified on the emulator, including the reminder firing.
 
-**Phase 4 — Audio I: tuner + pitch**: mic permission flow, `MicRecorder`, YIN detector, tuner
-screen. Validate with real guitar.
-Fixes found while checking Phase 3: Continue button text is cut off on the Today card;
-achievements earned before an upgrade only unlock after the next lesson (check at startup);
-finish screen says "Lesson complete!" for reviews and drills; skipping a changes drill still
-gives practice XP; changes picker text is bigger than the other cards; "Saved 1 minutes".
+**Phase 4 — Audio I: tuner + pitch** ✅: `MicInput` (AudioRecord, UNPROCESSED/VOICE_RECOGNITION
+source), YIN pitch detector (no TarsosDSP), smoothing tracker, Tuner tab (note, cents gauge,
+tighten/loosen advice, strings ticked off once held in tune) and the same tuner inside the tuning
+lesson (`"tool": "tuner"` on a practice step). Debug builds accept
+`--es synthetic_audio "110,146.83"` on `am start` to replace the mic with test tones, which is how
+the emulator checks were done. Unit tests: every open string detected within 2 cents. Not yet
+checked with a real guitar. Also fixed the six issues found in Phase 3.
 
 **Phase 5 — Audio II: chord check**: FFT/chromagram/template matcher, chord-check exercise,
 calibration screen (noise floor), threshold tuning with my own recordings (save debug WAVs).
+Fixes found while checking Phase 4: Today card says "6 of 5 min" after the goal is met; finish
+screen shows "5 of 5 minutes" and a bar when the goal was met earlier in the day; a skipped
+drill gets the 🎉 celebration.
 
 **Phase 6 — Audio III: rhythm**: metronome (`AudioTrack`, sample-accurate clicks), onset
 detector, one-minute-changes counter, strum-along scoring, song practice scroller.
@@ -206,7 +210,7 @@ translations.
 - [x] Phase 1 — Skeleton (2026-12-10: theme, 4-tab nav, Room DB, DataStore settings, launcher icon)
 - [x] Phase 2 — Curriculum data + basic exercises (2026-12-11; not yet tested on a device)
 - [x] Phase 3 — Gamification (usable MVP) (2026-12-14, verified on emulator)
-- [ ] Phase 4 — Tuner / pitch detection
+- [x] Phase 4 — Tuner / pitch detection (2026-12-14, emulator + synthetic audio; needs a real-guitar check)
 - [ ] Phase 5 — Chord check
 - [ ] Phase 6 — Rhythm / changes / songs
 - [ ] Phase 7 — Grade 2–3 content + polish

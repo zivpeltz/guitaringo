@@ -14,6 +14,7 @@ class LessonEngine(private val exercises: List<Exercise>) {
     private val queue = ArrayDeque(exercises.indices.toList())
     private val completed = mutableSetOf<Int>()
     private val missed = mutableSetOf<Int>()
+    private val skipped = mutableSetOf<Int>()
 
     /** Number of answers given so far. Changes on every submit, so the UI can key on it. */
     var step = 0
@@ -31,9 +32,11 @@ class LessonEngine(private val exercises: List<Exercise>) {
     val mistakes: Int get() = missed.size
     val gradableCount: Int get() = exercises.count { it.gradable }
 
-    fun submit(correct: Boolean) {
+    /** [skipped] = the user chose to skip a practice step; it earns no XP. */
+    fun submit(correct: Boolean, skipped: Boolean = false) {
         val i = queue.removeFirstOrNull() ?: return
         step++
+        if (skipped) this.skipped += i
         if (correct || !exercises[i].gradable) {
             completed += i
         } else {
@@ -42,7 +45,7 @@ class LessonEngine(private val exercises: List<Exercise>) {
         }
     }
 
-    fun xp(): Int = XpRules.lessonXp(exercises, missed)
+    fun xp(): Int = XpRules.lessonXp(exercises, missed, skipped)
 }
 
 data class Level(val level: Int, val xpIntoLevel: Int, val xpForNext: Int)
@@ -69,12 +72,12 @@ object XpRules {
     const val PRACTICE_DONE = 5
     const val PERFECT_BONUS = 5
 
-    fun lessonXp(exercises: List<Exercise>, missedIndices: Set<Int>): Int {
+    fun lessonXp(exercises: List<Exercise>, missedIndices: Set<Int>, skippedIndices: Set<Int> = emptySet()): Int {
         var xp = LESSON_COMPLETE
         exercises.forEachIndexed { i, e ->
             when {
                 e.gradable && i !in missedIndices -> xp += FIRST_TRY_CORRECT
-                e is Exercise.Practice || e is Exercise.Changes -> xp += PRACTICE_DONE
+                (e is Exercise.Practice || e is Exercise.Changes) && i !in skippedIndices -> xp += PRACTICE_DONE
             }
         }
         if (missedIndices.isEmpty() && exercises.any { it.gradable }) xp += PERFECT_BONUS

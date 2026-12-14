@@ -63,4 +63,13 @@ class LessonEngineTest {
         assertEquals(2, engine.step)
         assertFalse(engine.isRetry)
     }
+
+    @Test
+    fun `skipped practice earns no practice xp`() {
+        val engine = LessonEngine(listOf(practice, info))
+        engine.submit(false, skipped = true)
+        engine.submit(true)
+        assertTrue(engine.isFinished)
+        assertEquals(XpRules.LESSON_COMPLETE, engine.xp())
+    }
 }
