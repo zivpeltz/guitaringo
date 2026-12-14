@@ -14,7 +14,7 @@ and — the killer feature — **the phone listens through the mic and checks if
 played the chord/note right.**
 
 Non-goals (for v1): accounts/cloud sync, social leaderboards, iOS, monetisation.
-Distribution: GitHub releases (APK) first; F-Droid / Play Store later (Phase 8).
+Distribution: GitHub releases (APK) first; F-Droid / Play Store later (Phase 9).
 
 ## 2. Content & legal approach (decided)
 
@@ -217,16 +217,133 @@ rotation (128/128 beats, +11 XP, both new achievements), exam failed with 3 mist
 backup saved and restored. Found and fixed during the check: two `retain` calls on one screen shared
 a key and crashed the song screen.
 
-**Phase 8 — Release**: About/Disclaimer screen, PRIVACY.md, signed release APK via GitHub
-Actions + GitHub Releases, screenshots in README, CONTRIBUTING.md (how to add lessons in
-JSON), optionally F-Droid / Play Store.
-Fixes found while checking Phase 7: achievements earned on the song screen aren't announced there
-(they only appear in the Progress tab); the release build needs R8 rules for the new serializable
-backup classes, so test backup in a release build; the themed (monochrome) icon couldn't be checked
-on the emulator's launcher. Known limits to note in the README rather than fix now: note following
-hears one pitch at a time, so in picking patterns a string that's still ringing can confuse it (the
-"I played it" button covers this); eighth-note strumming is practised with the metronome but not
-scored.
+**Phase 8 — Make it lovely, skip ahead, more songs, real-guitar fixes**
+
+Ziv's feedback after trying the test build: the UI looks plain and ugly, there's no way to skip
+lessons you already know (Ziv is already a few lessons in), and there aren't enough songs. The
+tools haven't been tried with a real guitar yet. Phase 8 is split into four parts, done in this
+order. After each part: tests, emulator check, screenshots sent to Ziv, commit, push, and a new
+test build on GitHub Releases (`v0.1.0-betaN`, same debug key, so it installs over the old one and
+keeps progress).
+
+*8a — Skip ahead (small, needed first)*
+- **"Where are you?" on first launch**: after the welcome screen, "I'm brand new" or "I know some
+  already" → a list of units with what each teaches ("D, A and your first change", "E and
+  counting", …). Picking one marks everything before it as skipped and unlocks it.
+- **On the path, any time**: tapping a locked unit offers **Jump here**, with two choices:
+  - *Quick check*: 8 questions drawn from the skipped units (chord names, diagrams, theory), pass
+    with ≤ 2 mistakes, like the grade exams. Passing jumps there and gives the unit 1 crown.
+  - *Just skip*: honour system, one confirm.
+  Tapping a locked *lesson* inside an open unit offers "Skip to this lesson" the same way.
+- **Skipped ≠ done**: a skipped lesson counts for unlocking but shows a hollow check and the text
+  "Skipped · tap to do it anyway". Skipped lessons still feed mixed reviews (a cheap way to find
+  gaps). Grade achievements need the grade exam *passed*, not skipped. An "Undo skip" item in the
+  unit's menu puts things back.
+- **Data**: `LessonCompletion.skipped: Boolean` (default false) → the first Room migration,
+  version 1 → 2, written as an `@AutoMigration` with the exported schemas, plus a migration test.
+  Backup format version 2 (version-1 files still load; the new field defaults to false).
+- **Tests**: skipping unlocks the target and everything before it; undo restores; streak/XP
+  unaffected (skipping earns no XP); the quick check pass/fail rules; backup v1 → v2.
+
+*8b — More songs (target ≈ 30, up from 6)*
+- **Rules (unchanged, stricter wording)**: only traditional songs or songs first published before
+  1930 whose writers died more than 70 years ago, so they're public domain in the US and EU. Chord
+  progressions, title and origin only; no lyrics, no recordings, no arrangements from copyrighted
+  recordings. Each song gets a line in a new `SONGS.md` saying where it comes from and why it's
+  public domain. If unsure about a song, leave it out.
+- **Candidates**, grouped by the chords they need (keys chosen for open chords):
+  - One or two chords, for day one: Frère Jacques (D), Row, Row, Row Your Boat (D), Mary Had a
+    Little Lamb (D A), Go Tell Aunt Rhody (G D), Clementine (D A).
+  - Three chords: Oh! Susanna (D G A), Red River Valley (G C D), Home on the Range (G C D),
+    She'll Be Coming 'Round the Mountain (G C D), Swing Low, Sweet Chariot (D G A), Michael, Row
+    the Boat Ashore (D G A), Down by the Riverside (G C D), Worried Man Blues (G C D), Jingle Bells
+    (G C D), Twinkle, Twinkle, Little Star (D G A), Auld Lang Syne (D G A), The Wild Rover (G C D).
+  - With minor chords: Whiskey in the Jar (G Em C D), Molly Malone (G Em Am D, 3/4), Wayfaring
+    Stranger (Am Dm E), Shenandoah (D G A Em), Greensleeves (Am C G E, 3/4), Scarborough Fair
+    (traditional ballad, Am G D).
+  - Grade 2–3 chords: House of the Rising Sun (traditional; Am C D F E, 6/8 counted in 3s), Silent
+    Night (C G7 F, 3/4), Danny Boy / Londonderry Air (C F G7 Am), a 12-bar blues in A and one in E,
+    with shuffle.
+- **Song data gets**: a suggested strum pattern (e.g. `"D DU UDU"`, shown above the chart and
+  used to set the click to 8ths), optional capo, difficulty (1–3 picks), origin/year, and tags.
+- **Song list**: "Ready to play" (all chords learned) first, then "Learn X to unlock", a chord
+  filter, favourites, and each song's best score and times played.
+- **My songs**: add your own chord chart for any song you're learning (title + bars like
+  `G | C | D | G`, chords from the library). Stored only on the phone (new Room table, same
+  migration as 8a, included in backups) and never shipped with the app, so Ziv can practise real
+  songs without the app containing copyrighted material.
+- **Scoring with patterns**: when a song has a strum pattern, count only the beats (the up strums
+  in between aren't "extra"), so playing a real pattern doesn't lower the score.
+- **Tests**: every song parses, uses library chords and splits bars evenly; SONGS.md lists every
+  song id; my-songs parser errors are readable.
+
+*8c — Make it lovely (the big one)*
+
+Research summary (sources below): playful apps that still feel clear use **a small shape
+language with rounded edges everywhere** and few shapes per illustration; **bright colour on a
+calm background**; **chunky, tactile buttons**; **motion that gives feedback** rather than
+decoration, kept consistent so it isn't annoying on the 50th time; and a **reduce-motion
+option**. Material 3 Expressive in Compose provides springy motion (`MotionScheme.expressive()`),
+shape morphing (`MaterialShapes`) and expressive defaults through `MaterialExpressiveTheme`. The
+goal is Guitaringo's own look: warm, cosy, "sunset bedroom-jam", not a copy of any other app (no
+owl, no green, no copied components or characters).
+
+1. **Design system first** (`ui/theme`, plus a debug-only "Gallery" screen to review it):
+   - *Type*: a rounded display face (Fredoka or Baloo 2) for headings and Nunito for text, both
+     SIL Open Font License, bundled in the app and listed in About.
+   - *Colour*: warm cream background, tangerine primary (#E8590C family), plus teal, sunflower,
+     berry and plum accents; each grade gets its own colour (Grade 1 tangerine, Grade 2 teal,
+     Grade 3 plum) so moving up feels like a new area. Separate tuned dark palette (warm charcoal,
+     not grey). Contrast checked for text ≥ 4.5:1.
+   - *Shapes*: big radii (20–28 dp cards, pill buttons), pill-shaped soft shadows, no sharp corners.
+   - *Components*: `ChunkyButton` (coloured block with a darker bottom lip that presses down with a
+     spring and a haptic tick), `BouncyCard`, `PillChip`, `ProgressPill` with a moving shine,
+     `StatBubble`, `SpeechBubble`.
+   - *Mascot "Pip"*: an original guitar-pick character built from one rounded triangle, two eyes and
+     a mouth, drawn in Compose (no image files) so it can animate. Moods: hi, thinking, happy,
+     oops, celebrating, sleepy (streak at risk). Used sparingly: welcome, finish screen, answer
+     feedback, empty states, reminder notification.
+   - *Motion*: expressive springs for presses and entrances, staggered list entrances, shape morph
+     on the Start button, XP numbers counting up; everything off when system animations are off or
+     the new "Reduce motion" setting is on.
+2. **Screens, one at a time** (screenshot light + dark, send to Ziv, adjust):
+   - *Path*: replace the list with a winding trail of round lesson nodes in the grade colour, unit
+     banners with a small illustration, the current lesson bobbing with a "Start" bubble, done
+     nodes with a check, skipped nodes hollow, exams as a trophy gate, locked nodes faded with a
+     lock. Tapping a node opens a small card (title, steps, Start / Practise again / Skip). The
+     Today card becomes a flame with a goal ring around it.
+   - *Lesson*: chunky answer cards, a feedback panel that slides up from the bottom (teal "Nice!",
+     berry "Not quite", with Pip's face), a streak-in-a-lesson counter ("3 in a row!"), nicer
+     chord diagrams (wood-tinted fretboard, coloured finger dots, fingers drop in one by one).
+   - *Finish*: Pip celebrating, XP counting up, three stat bubbles (XP, accuracy, time), streak
+     flame animation, then achievements.
+   - *Tools*: tuner as a big dial with a springy needle and the six strings drawn as tuning pegs on
+     a headstock; metronome as a swinging pendulum / pulsing beat circles.
+   - *Practice, Songs, Progress, Settings*: card styles, song cards with difficulty picks and the
+     chord bubbles, progress chart restyled (bars in grade colour, goal line), achievement badges
+     as round medals that shine when earned.
+   - *Bottom bar and app icon*: custom icons, bouncy selection; app icon redrawn with Pip.
+3. **Checks**: every screen at font scale 1.3 and on a small screen (360 dp wide), TalkBack labels
+   still present, contrast, no animation when reduce-motion is on, cold start time not worse.
+
+*8d — Real-guitar check and fixes*
+- **Mic test screen** (Settings → "Test the microphone"): live level meter, detected note, chroma
+  bars and strum blips, so problems can be seen and described. Option to save a 5-second clip to
+  share when something mis-hears.
+- **Checklist for Ziv** (with a real guitar, quiet room, then with a bit of noise): tune all six
+  strings with the tuner; chord check on D, A, E, Am, C, G, F (right chord → pass; one muted string
+  → hint); one-minute changes with "count my strums"; a strum-along at 60 and 90 BPM; a song with
+  "Score my timing"; the pentatonic scale note exercise; a picking pattern.
+- Fix what comes back: thresholds in `ChordMatcher`, `OnsetDetector`, `PitchReader`; probably
+  onset-gating for note following in picking patterns (strings still ringing).
+- Carried over from Phase 7: announce achievements earned on the song screen; check the themed
+  icon on a real launcher.
+
+**Phase 9 — Release** (when everything above is done): About/Disclaimer screen, PRIVACY.md,
+signed release APK via GitHub Actions + GitHub Releases, screenshots in README, CONTRIBUTING.md
+(how to add lessons and songs in JSON), optionally F-Droid (fastlane metadata) / Play Store.
+Release builds use a different key from the test builds, so the notes must say: back up, uninstall,
+install, restore. Test backup in a minified release build (R8 + kotlinx.serialization).
 
 **Later / maybe**: home-screen streak widget (Glance), Wear OS reminder, TFLite chord model,
 translations.
@@ -260,7 +377,9 @@ translations.
 - [x] Phase 5 — Chord check (2026-12-14, emulator + synthetic audio; needs a real-guitar check)
 - [x] Phase 6 — Rhythm / changes / songs (2026-12-14, emulator + synthetic audio; needs a real-guitar check)
 - [x] Phase 7 — Grade 2–3 content + polish (2026-12-14, emulator + synthetic audio; needs a real-guitar check)
-- [ ] Phase 8 — Public release (disclaimer screen, privacy, CI releases)
+- [ ] Phase 8 — Lovely UI, skip ahead, more songs, real-guitar fixes
+  - [ ] 8a Skip ahead  - [ ] 8b More songs  - [ ] 8c Design + screens  - [ ] 8d Real-guitar fixes
+- [ ] Phase 9 — Public release (privacy, CI signed releases, screenshots)
 - [x] Repo created: https://github.com/zivpeltz/guitaringo (README, LICENSE, disclaimer)
 
 ## Sources consulted
@@ -274,3 +393,12 @@ translations.
 - https://community.justinguitar.com/c/beginner-guitar-course-grade-two/41 and
   https://community.justinguitar.com/c/beginner-guitar-course-grade-three/practice-exploring-gym/264
   (plus the other module categories) — topics per module
+- https://blog.duolingo.com/shape-language-duolingos-art-style/ and
+  https://design.duolingo.com/illustration — rounded shape language, few shapes (principles only)
+- https://android-developers.googleblog.com/2025/05/androidify-building-delightful-ui-with-compose.html
+  — Material 3 Expressive in Compose: expressive motion scheme, MaterialShapes morphing
+- https://rjroy.github.io/ideas/exploring-whimsy/research/whimsy-in-software-design — whimsy that
+  carries meaning vs decoration, reduced motion
+- https://smashingmagazine.com/2016/08/experience-design-essentials-animated-microinteractions-in-mobile-apps
+  — micro-interactions: feedback, consistency, purpose
+- https://lingoly.io/duolingo-jump-here/ — "jump here" placement quiz pattern (third-party)
