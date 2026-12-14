@@ -65,4 +65,31 @@ interface ProgressDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun unlockAchievement(achievement: Achievement)
+
+    @Query("SELECT COUNT(*) FROM exercise_result WHERE exerciseId LIKE 'song:%' AND success = 1")
+    suspend fun songsCompleted(): Int
+
+    /** Best timing score (percent) from strum-alongs and songs. */
+    @Query("SELECT MAX(score) FROM exercise_result WHERE exerciseId LIKE 'rhythm:%' OR exerciseId LIKE 'song:%'")
+    suspend fun bestRhythmPercent(): Int?
+
+    // ---- Backup ----
+
+    @Query("SELECT * FROM unit_progress") suspend fun allUnits(): List<UnitProgress>
+    @Query("SELECT * FROM exercise_result") suspend fun allResults(): List<ExerciseResult>
+    @Query("SELECT * FROM change_record") suspend fun allChangeRecords(): List<ChangeRecord>
+    @Query("SELECT * FROM achievement") suspend fun allAchievements(): List<Achievement>
+
+    @Query("DELETE FROM unit_progress") suspend fun clearUnits()
+    @Query("DELETE FROM exercise_result") suspend fun clearResults()
+    @Query("DELETE FROM daily_activity") suspend fun clearDays()
+    @Query("DELETE FROM change_record") suspend fun clearChangeRecords()
+    @Query("DELETE FROM achievement") suspend fun clearAchievements()
+    @Query("DELETE FROM lesson_completion") suspend fun clearCompletions()
+
+    @Upsert suspend fun upsertUnits(units: List<UnitProgress>)
+    @Upsert suspend fun upsertDays(days: List<DailyActivity>)
+    @Upsert suspend fun upsertChangeRecords(records: List<ChangeRecord>)
+    @Upsert suspend fun upsertAchievements(achievements: List<Achievement>)
+    @Upsert suspend fun upsertCompletions(completions: List<LessonCompletion>)
 }

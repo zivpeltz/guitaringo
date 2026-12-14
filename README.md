@@ -4,20 +4,25 @@
 beginner guitar practice into short daily sessions with streaks, XP and a skill path,
 and uses your phone's microphone to check that you actually played the chord.
 
-> 🚧 **Status: beta, not released yet.** The Grade 1 path, tuner, chord check, metronome,
-> strum-along scoring and play-along songs work. The audio features have so far only been
-> tested with synthetic sound, not a real guitar. See [PLAN.md](PLAN.md) for the roadmap.
+> 🚧 **Status: beta, not released yet.** All three beginner grades, the tuner, chord check,
+> note following, metronome, strum-along scoring and play-along songs work. The audio features
+> have so far only been tested with synthetic sound, not a real guitar. See [PLAN.md](PLAN.md)
+> for the roadmap.
 
 ## Features
 - 🔥 Daily goals, streaks, streak freezes, XP, levels and achievements
-- 🗺️ A skill path through the eight essential beginner chords, with short lessons and quizzes
+- 🗺️ A skill path through three beginner grades (66 short lessons): chords up to
+  F and Bm, the pentatonic scale, power chords, the blues, fingerstyle, keys and more, with an
+  exam at the end of each grade
 - 🎤 On-device microphone features: a tuner, a chord check that says which string or finger
-  to fix, a strum counter for one-minute changes, and timing feedback when strumming along
+  to fix, scales and riffs shown as tab that follow you note by note, a strum counter for
+  one-minute changes, and timing feedback when strumming along
 - 🥁 A metronome with accents and tap tempo
 - 🎵 Play-along songs: traditional and public-domain chord progressions with a scrolling chart
 - ⏱️ One-minute chord-change drills with personal bests, and a free-practice timer
 - 🧠 Mixed reviews that favour what you haven't practised lately
-- 🔔 An optional daily reminder
+- 🔔 An optional daily reminder, sound effects and vibration (each can be turned off)
+- 💾 Back up your progress to a file and restore it on a new phone
 - 📴 Works offline, with no ads, no accounts and no tracking
 
 ## Disclaimer
@@ -32,8 +37,9 @@ mentioned only for reference.
   **not** contain, copy or redistribute any of their videos, text, images or other content.
   All explanations and diagrams in this app are original. Optional links to external free
   lessons open the original website. Please support the original creators.
-- Songs are traditional or public-domain, and only their chord progressions are included:
-  no lyrics, tabs or recordings.
+- Songs and melodies are traditional or public-domain. Play-along songs include only chord
+  progressions, and a few lessons show short note-for-note melodies of traditional tunes. There
+  are no lyrics or recordings.
 - Microphone audio is processed **on your device only** and never uploaded. It is only stored if you turn on
   "Save chord-check recordings" in Settings (off by default), and then only on your phone.
 - Guitaringo is provided **"as is", without warranty of any kind** (see [LICENSE](LICENSE)).

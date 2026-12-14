@@ -1,6 +1,7 @@
 package io.github.zivpeltz.guitaringo
 
 import io.github.zivpeltz.guitaringo.data.curriculum.CurriculumParser
+import io.github.zivpeltz.guitaringo.data.curriculum.Exercise
 import io.github.zivpeltz.guitaringo.domain.ChordTheory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -35,6 +36,41 @@ class CurriculumTest {
         assertEquals("C", split.chordAt(2, 4))
         assertEquals("Verse", sailor.bars.first().partStart)
         assertEquals(32, sailor.bars.size)
+    }
+
+    @Test
+    fun `chords are taught before lessons use them`() {
+        val learned = mutableSetOf<String>()
+        val problems = mutableListOf<String>()
+        for (lesson in curriculum.units.flatMap { it.lessons }) {
+            for (e in lesson.exercises) {
+                val used = when (e) {
+                    is Exercise.LearnChord -> { learned += e.chord; emptyList() }
+                    is Exercise.ChordCheck -> listOf(e.chord)
+                    // Wrong options may show a chord that's still to come; the answer must be known.
+                    is Exercise.IdentifyChord -> listOf(e.chord)
+                    is Exercise.FindDiagram -> listOf(e.chord)
+                    is Exercise.Changes -> e.chords
+                    is Exercise.StrumAlong -> e.chords
+                    else -> emptyList()
+                }
+                used.filter { it !in learned }.forEach { problems += "${lesson.id} uses $it before it's taught" }
+            }
+        }
+        assertTrue(problems.joinToString("\n"), problems.isEmpty())
+        assertEquals("every chord is taught somewhere", curriculum.chords.keys, learned)
+    }
+
+    @Test
+    fun `three grades, each ending in an exam`() {
+        val byGrade = curriculum.units.groupBy { it.grade }
+        assertEquals(setOf(1, 2, 3), byGrade.keys)
+        byGrade.forEach { (grade, units) ->
+            val last = units.last().lessons.last()
+            assertTrue("grade $grade ends with ${last.id}", last.exam)
+            assertTrue("grade $grade exam has questions", last.exercises.count { it.gradable } >= 4)
+        }
+        assertEquals(3, curriculum.units.flatMap { it.lessons }.count { it.exam })
     }
 
     @Test
@@ -75,6 +111,10 @@ class CurriculumTest {
             "Dsus4" to setOf("D", "G", "A"),
             "E5" to setOf("E", "B"),
             "A5" to setOf("A", "E"),
+            "D5" to setOf("D", "A"),
+            "G5" to setOf("G", "D"),
+            "C5" to setOf("C", "G"),
+            "Fmini" to setOf("F", "A", "C"),
         )
         assertEquals(expected.keys, curriculum.chords.keys)
         expected.forEach { (id, notes) ->

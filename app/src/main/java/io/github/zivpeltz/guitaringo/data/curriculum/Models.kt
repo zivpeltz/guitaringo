@@ -49,7 +49,28 @@ data class Lesson(
     val id: String,
     val title: String,
     val exercises: List<Exercise>,
-)
+    /** An end-of-grade exam: only passes with at most [MAX_EXAM_MISTAKES] mistakes. */
+    val exam: Boolean = false,
+) {
+    companion object {
+        const val MAX_EXAM_MISTAKES = 2
+    }
+}
+
+/** A note on the fretboard. Strings are numbered the way guitarists do: 6 = low E … 1 = high E. */
+data class NotePosition(val string: Int, val fret: Int) {
+    val midi: Int get() = OPEN_MIDI[6 - string] + fret
+
+    companion object {
+        private val OPEN_MIDI = intArrayOf(40, 45, 50, 55, 59, 64)
+
+        /** "6-5" = 6th string, 5th fret. */
+        fun parse(text: String): NotePosition {
+            val (s, f) = text.split("-").map { it.trim().toInt() }
+            return NotePosition(s, f)
+        }
+    }
+}
 
 /** One step of a lesson. The JSON "type" field picks the subclass. */
 @Serializable
@@ -114,6 +135,15 @@ sealed class Exercise {
     @SerialName("chord_check")
     data class ChordCheck(val chord: String) : Exercise() {
         override val activity get() = true
+    }
+
+    /** Play single notes in order, a scale or a riff; the app listens for each one. [notes]: "string-fret". */
+    @Serializable
+    @SerialName("play_notes")
+    data class PlayNotes(val title: String, val text: String, val notes: List<String>) : Exercise() {
+        override val activity get() = true
+
+        val positions: List<NotePosition> get() = notes.map(NotePosition::parse)
     }
 
     /** The one-minute changes drill: switch between two chords and count the changes. */

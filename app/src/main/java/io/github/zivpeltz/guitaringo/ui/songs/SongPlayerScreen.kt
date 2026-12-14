@@ -1,5 +1,10 @@
 package io.github.zivpeltz.guitaringo.ui.songs
 
+import androidx.compose.foundation.layout.Box
+import io.github.zivpeltz.guitaringo.domain.XpRules
+import io.github.zivpeltz.guitaringo.ui.components.Confetti
+import io.github.zivpeltz.guitaringo.ui.components.rememberFeedback
+import io.github.zivpeltz.guitaringo.ui.components.retain
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -50,7 +55,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private data class SongSaved(val seconds: Int, val xp: Int, val goalJustMet: Boolean, val streak: Int)
+private data class SongSaved(val seconds: Int, val xp: Int, val completed: Boolean, val goalJustMet: Boolean, val streak: Int)
+
+/** What the song screen keeps through rotation, besides the player. */
+private class SongSession {
+    var saved by mutableStateOf<SongSaved?>(null)
+    var savedRun = 0
+}
 
 @Composable
 fun SongPlayerScreen(songId: String, onBack: () -> Unit) {
@@ -63,20 +74,29 @@ fun SongPlayerScreen(songId: String, onBack: () -> Unit) {
     val mic: MicPermission = rememberMicPermission()
     var listen by rememberSaveable { mutableStateOf(true) }
     var bpm by rememberSaveable { mutableIntStateOf(song.bpm) }
-    var saved by remember { mutableStateOf<SongSaved?>(null) }
+    val session = retain { SongSession() }
+    val feedback = rememberFeedback()
 
-    fun save() {
+    // Save each finished run once (even if the screen was rotated meanwhile).
+    LaunchedEffect(player.runs) {
+        if (player.runs == session.savedRun) return@LaunchedEffect
+        session.savedRun = player.runs
         val seconds = player.playedSeconds
-        if (seconds < MIN_SAVED_SECONDS) return
+        val completed = player.completed
+        if (seconds < MIN_SAVED_SECONDS && !completed) return@LaunchedEffect
+        if (completed) feedback.celebrate()
+        val percent = player.result?.percent
         container.appScope.launch {
             val settings = container.settings.current()
-            val (xp, outcome) = container.progress.recordFreePractice(seconds, settings.goalSeconds)
+            val (xp, outcome) = container.progress.recordSong(song.id, seconds, completed, percent, settings.goalSeconds)
             val streak = streakFor(container.progress.days.first(), settings.goalSeconds).current
             container.progress.unlockAchievements(c, settings.goalSeconds)
-            withContext(Dispatchers.Main) { saved = SongSaved(seconds, xp, outcome.goalJustMet, streak) }
+            withContext(Dispatchers.Main) { session.saved = SongSaved(seconds, xp, completed, outcome.goalJustMet, streak) }
         }
     }
+    val saved = session.saved
 
+    Box(Modifier.fillMaxSize()) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -106,8 +126,8 @@ fun SongPlayerScreen(songId: String, onBack: () -> Unit) {
                 ListenToggle(mic, listen) { listen = it }
                 Button(
                     onClick = {
-                        saved = null
-                        player.start(song.bars.size * song.beatsPerBar, bpm, song.beatsPerBar, listen && mic.granted) { save() }
+                        session.saved = null
+                        player.start(song.bars.size * song.beatsPerBar, bpm, song.beatsPerBar, listen && mic.granted)
                     },
                     modifier = Modifier.fillMaxWidth().height(52.dp),
                 ) { Text("Start") }
@@ -118,10 +138,14 @@ fun SongPlayerScreen(songId: String, onBack: () -> Unit) {
                 OutlinedButton(onClick = { player.stopEarly() }, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Stop") }
             }
             Phase.Done -> {
+                if (player.completed) {
+                    Text("🎵 Song complete!", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                }
                 RhythmResultCard(player.result, player.listened)
                 saved?.let { s ->
                     Text(
                         "Saved ${minutes(s.seconds / 60).takeIf { s.seconds >= 60 } ?: "${s.seconds} seconds"} of practice · +${s.xp} XP" +
+                            (if (s.completed) " (incl. ${XpRules.SONG_COMPLETE} for finishing)" else "") +
                             if (s.goalJustMet) "\n🔥 Daily goal done! Streak: ${s.streak}" else "",
                         style = MaterialTheme.typography.bodyLarge,
                     )
@@ -130,6 +154,8 @@ fun SongPlayerScreen(songId: String, onBack: () -> Unit) {
                 OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Back to songs") }
             }
         }
+    }
+        if (player.phase == Phase.Done && player.completed) Confetti()
     }
 }
 

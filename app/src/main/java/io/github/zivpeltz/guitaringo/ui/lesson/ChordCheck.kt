@@ -20,8 +20,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +40,7 @@ import io.github.zivpeltz.guitaringo.ui.appContainer
 import io.github.zivpeltz.guitaringo.ui.components.ChordDiagram
 import io.github.zivpeltz.guitaringo.ui.components.MicPermissionCard
 import io.github.zivpeltz.guitaringo.ui.components.rememberMicPermission
+import io.github.zivpeltz.guitaringo.ui.components.retain
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -125,9 +124,8 @@ class ChordCheckController(
 fun ChordCheckExercise(e: Exercise.ChordCheck, chords: Map<String, Chord>, onDone: (passed: Boolean, skipped: Boolean) -> Unit) {
     val chord = chords.getValue(e.chord)
     val container = appContainer()
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val check = remember { ChordCheckController(container, context, scope, e.chord) }
+    val context = LocalContext.current.applicationContext
+    val check = retain(onLeave = { it.stop() }) { scope -> ChordCheckController(container, context, scope, e.chord) }
     val mic = rememberMicPermission()
     if (mic.granted) {
         LifecycleResumeEffect(Unit) {

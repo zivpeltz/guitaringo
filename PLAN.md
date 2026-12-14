@@ -191,16 +191,42 @@ traditional or public-domain songs (chords only) that log practice time. Tests: 
 misses, extras and wobble scored. Emulator: 100% / ±3 ms on synthetic strums, 14 strums heard in
 the changes drill. Not yet checked with a real guitar.
 
-**Phase 7 — Grade 2 & 3 content + polish**: remaining units, "exam" boss levels, animations,
-sounds, haptics, app icon, dark mode, backup/export of progress to a JSON file.
-Fixes found while checking Phase 6: rotating the phone or switching light/dark mode resets a
-running play-along, chord check or changes drill (their state lives in the screen, not a
-ViewModel); a song only earns free-practice XP (1 per minute), so finishing one should be worth
-something; the mic can't tell counting out loud from strumming (say so in the strum-along tip).
+**Phase 7 — Grade 2 & 3 content + polish** ✅: `grade2.json` and `grade3.json` (7 units and
+21 lessons each, original text in the course's topic order: pick grip, A minor pentatonic, eighth
+notes, Fmaj7 → small F → full F, alternate picking, G/Cadd9, improvising, sus chords, fingerstyle,
+songwriting, power chords and palm muting, A7/D7/E7 and the 12-bar blues, shuffle; practice
+planning, a finger workout, note names, tab, a traditional melody, moving shapes, finger strumming,
+picking patterns, triads, B7 and the blues in E, hammer-ons and pull-offs, chords in keys, vibrato,
+G7/C7, Bm). Four new chords (D5, G5, C5, a small F). New `play_notes` step: notes as
+`"string-fret"`, drawn as tab with the current note highlighted, followed by `NoteFollower`
+(±half a semitone, two readings to confirm, octave slips accepted) on the tuner's YIN pipeline,
+with an "I played it" button. **Exams**: `"exam": true` lessons (Grade 1 check plus one per new
+grade) pass only with ≤ 2 mistakes; failing keeps the XP but not the completion; 🏆 on the path.
+Achievements: Grade 2 / Grade 3 graduate, Encore (a whole song), On the beat (≥ 90 %); strum-along
+and song scores are saved for them. Songs give +10 XP for finishing. Confetti on good finishes
+(skipped when animations are off), synthesized sound effects and haptics on answers (each with a
+Settings switch), animated lesson progress bar, single-colour themed icon layer, and backup:
+**Save to file / Restore** in Settings (whole database plus settings as JSON through the system file
+picker, with a confirmation that summarises the backup). Phase 6 fixes: a `retain` helper keeps the
+play-along, chord check, note listener, strum counter and metronome alive through rotation and
+light/dark switches (timers use `rememberSaveable`); finishing a song is worth XP; the strum-along
+tip says the mic hears your voice. Tests: 58 (note following on a synthesized scale, backup round
+trip and bad files, every chord taught before it's used, each grade ends with an exam). Emulator:
+scale followed note by note, progress kept through rotation and dark mode, song kept playing through
+rotation (128/128 beats, +11 XP, both new achievements), exam failed with 3 mistakes then passed,
+backup saved and restored. Found and fixed during the check: two `retain` calls on one screen shared
+a key and crashed the song screen.
 
 **Phase 8 — Release**: About/Disclaimer screen, PRIVACY.md, signed release APK via GitHub
 Actions + GitHub Releases, screenshots in README, CONTRIBUTING.md (how to add lessons in
 JSON), optionally F-Droid / Play Store.
+Fixes found while checking Phase 7: achievements earned on the song screen aren't announced there
+(they only appear in the Progress tab); the release build needs R8 rules for the new serializable
+backup classes, so test backup in a release build; the themed (monochrome) icon couldn't be checked
+on the emulator's launcher. Known limits to note in the README rather than fix now: note following
+hears one pitch at a time, so in picking patterns a string that's still ringing can confuse it (the
+"I played it" button covers this); eighth-note strumming is practised with the metronome but not
+scored.
 
 **Later / maybe**: home-screen streak widget (Glance), Wear OS reminder, TFLite chord model,
 translations.
@@ -233,7 +259,7 @@ translations.
 - [x] Phase 4 — Tuner / pitch detection (2026-12-14, emulator + synthetic audio; needs a real-guitar check)
 - [x] Phase 5 — Chord check (2026-12-14, emulator + synthetic audio; needs a real-guitar check)
 - [x] Phase 6 — Rhythm / changes / songs (2026-12-14, emulator + synthetic audio; needs a real-guitar check)
-- [ ] Phase 7 — Grade 2–3 content + polish
+- [x] Phase 7 — Grade 2–3 content + polish (2026-12-14, emulator + synthetic audio; needs a real-guitar check)
 - [ ] Phase 8 — Public release (disclaimer screen, privacy, CI releases)
 - [x] Repo created: https://github.com/zivpeltz/guitaringo (README, LICENSE, disclaimer)
 
@@ -243,3 +269,8 @@ translations.
 - https://community.justinguitar.com/c/beginner-guitar-course-grade-one/a-d-chords-your-first-song/136 — Module 1
 - https://github.com/mkay/CrystalBall — Kotlin chord detection (FFT + chromagram + templates)
 - https://github.com/st-h/TarsosDSP — YIN/MPM pitch reference (GPL; reference only)
+- https://justinguitar.com/classes/beginner-guitar-course-grade-two and
+  https://justinguitar.com/classes/beginner-guitar-course-grade-three — Grade 2 and 3 module order
+- https://community.justinguitar.com/c/beginner-guitar-course-grade-two/41 and
+  https://community.justinguitar.com/c/beginner-guitar-course-grade-three/practice-exploring-gym/264
+  (plus the other module categories) — topics per module

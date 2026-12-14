@@ -9,6 +9,7 @@ import io.github.zivpeltz.guitaringo.data.AppContainer
 import io.github.zivpeltz.guitaringo.data.curriculum.Chord
 import io.github.zivpeltz.guitaringo.data.curriculum.Curriculum
 import io.github.zivpeltz.guitaringo.data.curriculum.Exercise
+import io.github.zivpeltz.guitaringo.data.curriculum.Lesson
 import io.github.zivpeltz.guitaringo.data.db.ExerciseResult
 import io.github.zivpeltz.guitaringo.data.streakFor
 import io.github.zivpeltz.guitaringo.domain.AchievementDef
@@ -64,6 +65,9 @@ sealed interface LessonUi {
         /** Null until the save finishes. */
         val day: DaySummary? = null,
         val newAchievements: List<AchievementDef> = emptyList(),
+        val exam: Boolean = false,
+        /** For exams: false if there were too many mistakes to pass. */
+        val passed: Boolean = true,
     ) : LessonUi
 }
 
@@ -85,6 +89,7 @@ class LessonViewModel(
 
     private val source = LessonSource.parse(lessonId)
     private var title = ""
+    private var exam = false
     private var engine: LessonEngine? = null
     private var origins: List<Origin> = emptyList()
     private lateinit var curriculum: Curriculum
@@ -115,6 +120,7 @@ class LessonViewModel(
                 }
                 val unitId = c.unitOfLesson(s.id)?.id
                 title = lesson.title
+                exam = lesson.exam
                 origins = lesson.exercises.indices.map { Origin("${s.id}#$it", unitId) }
                 return lesson.exercises
             }
@@ -163,6 +169,21 @@ class LessonViewModel(
 
     suspend fun bestChanges(a: String, b: String): Int? = progress.bestChanges(a, b)
 
+    /** A finished strum-along: [percent] on the beat, or null if the mic wasn't listening. */
+    fun submitRhythm(percent: Int?) {
+        val index = engine?.currentIndex ?: return
+        if (percent != null) {
+            results += ExerciseResult(
+                exerciseId = "rhythm:" + origins[index].exerciseId,
+                timestamp = System.currentTimeMillis(),
+                success = percent >= 90,
+                score = percent,
+                durationSec = 0,
+            )
+        }
+        submit(correct = true, score = percent ?: 1)
+    }
+
     /** Saves a one-minute changes count, then moves on. */
     fun submitChanges(a: String, b: String, count: Int, seconds: Int) {
         val perMinute = if (seconds == 60) count else count * 60 / seconds
@@ -184,14 +205,18 @@ class LessonViewModel(
         val xp = e.xp()
         // Cap time per lesson so a lesson left open overnight doesn't count as practice.
         val seconds = ((System.currentTimeMillis() - startedAt) / 1000).toInt().coerceAtMost(30 * 60)
-        val headline = when (source) {
-            is LessonSource.CurriculumLesson -> "Lesson complete!"
-            is LessonSource.Review -> "Review complete!"
-            is LessonSource.ChangesDrill -> "Drill complete!"
+        val passed = !exam || e.mistakes <= Lesson.MAX_EXAM_MISTAKES
+        val headline = when {
+            exam && passed -> "Exam passed!"
+            exam -> "Not passed yet"
+            source is LessonSource.CurriculumLesson -> "Lesson complete!"
+            source is LessonSource.Review -> "Review complete!"
+            else -> "Drill complete!"
         }
-        val summary = LessonUi.Finished(headline, xp, e.mistakes, e.gradableCount)
+        val summary = LessonUi.Finished(headline, xp, e.mistakes, e.gradableCount, exam = exam, passed = passed)
         ui = summary
-        val completedLesson = (source as? LessonSource.CurriculumLesson)?.id
+        // A failed exam still earns XP and practice time, but doesn't count as done.
+        val completedLesson = (source as? LessonSource.CurriculumLesson)?.id?.takeIf { passed }
         val unitIds = origins.mapNotNull { it.unitId }.toSet()
         val saves = pendingSaves.toList()
         // appScope, not viewModelScope: the save must finish even if the screen is closed at once.

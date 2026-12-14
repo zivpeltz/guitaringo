@@ -5,8 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.zivpeltz.guitaringo.audio.PitchTracker
-import io.github.zivpeltz.guitaringo.audio.Yin
+import io.github.zivpeltz.guitaringo.audio.PitchReader
 import io.github.zivpeltz.guitaringo.data.AppContainer
 import io.github.zivpeltz.guitaringo.domain.Tuning
 import kotlinx.coroutines.Dispatchers
@@ -33,17 +32,12 @@ class TunerViewModel(private val container: AppContainer) : ViewModel() {
     fun start() {
         if (job?.isActive == true) return
         val input = container.audioInput()
-        val yin = Yin(input.sampleRate)
-        val tracker = PitchTracker()
+        val reader = PitchReader(input.sampleRate)
         val frameMs = HOP * 1000L / input.sampleRate
         state = state.copy(listening = true, error = null)
         job = viewModelScope.launch {
             input.frames(FRAME, HOP)
-                .map { frame ->
-                    val raw = if (Yin.rms(frame) < SILENCE_RMS) null
-                    else yin.detect(frame)?.takeIf { it.confidence >= MIN_CONFIDENCE }?.frequency
-                    tracker.update(raw)?.let(Tuning::read)
-                }
+                .map { frame -> reader.read(frame)?.let(Tuning::read) }
                 .flowOn(Dispatchers.Default)
                 .catch { state = state.copy(listening = false, error = it.message ?: "Microphone unavailable") }
                 .collect { reading ->
@@ -70,10 +64,8 @@ class TunerViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     companion object {
-        const val FRAME = 2048
-        const val HOP = 1024
-        const val SILENCE_RMS = 0.004
-        const val MIN_CONFIDENCE = 0.8
+        const val FRAME = PitchReader.FRAME
+        const val HOP = PitchReader.HOP
         /** How long a string must stay in tune to be ticked off. */
         const val HOLD_MS = 700L
     }

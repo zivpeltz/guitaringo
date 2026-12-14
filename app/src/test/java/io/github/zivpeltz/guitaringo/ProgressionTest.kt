@@ -85,13 +85,13 @@ class ProgressionTest {
 
     @Test
     fun `achievements follow the stats`() {
-        val none = AchievementStats(0, 0, 0, 0, 0, 0, emptySet(), setOf("g1u0"))
+        val none = AchievementStats(0, 0, 0, 0, 0, 0, emptySet(), mapOf(1 to setOf("g1u0")))
         assertTrue(Achievements.earned(none).isEmpty())
-        val some = AchievementStats(12, 1, 8, 31, 1200, 4000, setOf("g1u0", "g1u6"), setOf("g1u0", "g1u6"))
+        val some = AchievementStats(12, 1, 8, 31, 1200, 4000, setOf("g1u0", "g1u6"), mapOf(1 to setOf("g1u0", "g1u6"), 2 to setOf("g2u0")), songsCompleted = 1, bestRhythmPercent = 92)
         assertEquals(
             setOf(
                 "first_lesson", "lessons_10", "perfect", "streak_3", "streak_7", "changes_20", "changes_30",
-                "xp_100", "xp_1000", "practice_1h", "all_8_chords", "grade_1",
+                "xp_100", "xp_1000", "practice_1h", "all_8_chords", "grade_1", "first_song", "on_the_beat",
             ),
             Achievements.earned(some),
         )

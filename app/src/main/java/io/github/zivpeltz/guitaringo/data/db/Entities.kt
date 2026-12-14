@@ -2,8 +2,10 @@ package io.github.zivpeltz.guitaringo.data.db
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import kotlinx.serialization.Serializable
 
 /** Progress through one unit of the skill path. */
+@Serializable
 @Entity(tableName = "unit_progress")
 data class UnitProgress(
     @PrimaryKey val unitId: String,
@@ -15,6 +17,7 @@ data class UnitProgress(
 )
 
 /** One attempt at one exercise. */
+@Serializable
 @Entity(tableName = "exercise_result")
 data class ExerciseResult(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -26,6 +29,7 @@ data class ExerciseResult(
 )
 
 /** Totals for one calendar day. Streaks are derived from consecutive days with [goalMet]. */
+@Serializable
 @Entity(tableName = "daily_activity")
 data class DailyActivity(
     /** ISO date, e.g. 2026-12-10. */
@@ -38,6 +42,7 @@ data class DailyActivity(
 )
 
 /** Personal best for the one-minute changes drill between two chords. */
+@Serializable
 @Entity(tableName = "change_record", primaryKeys = ["chordA", "chordB"])
 data class ChangeRecord(
     val chordA: String,
@@ -46,6 +51,7 @@ data class ChangeRecord(
     val date: String,
 )
 
+@Serializable
 @Entity(tableName = "achievement")
 data class Achievement(
     @PrimaryKey val id: String,
@@ -53,6 +59,7 @@ data class Achievement(
 )
 
 /** A finished lesson. Used for checkmarks on the path now and unlocking in Phase 3. */
+@Serializable
 @Entity(tableName = "lesson_completion")
 data class LessonCompletion(
     @PrimaryKey val lessonId: String,

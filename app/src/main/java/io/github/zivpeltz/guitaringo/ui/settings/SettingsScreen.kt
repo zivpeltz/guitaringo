@@ -1,5 +1,14 @@
 package io.github.zivpeltz.guitaringo.ui.settings
 
+import java.time.LocalDate
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import io.github.zivpeltz.guitaringo.data.backup.BackupCodec
+import io.github.zivpeltz.guitaringo.data.backup.Backup
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.AlertDialog
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -46,6 +55,33 @@ fun SettingsScreen(onBack: () -> Unit) {
     val s = settings ?: return
     var pickTime by remember { mutableStateOf(false) }
     var permissionDenied by remember { mutableStateOf(false) }
+    var backupMessage by remember { mutableStateOf<String?>(null) }
+    var pendingRestore by remember { mutableStateOf<Backup?>(null) }
+
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            backupMessage = runCatching {
+                val text = container.backup.export()
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray()) }
+                }
+                "Progress saved to the file."
+            }.getOrElse { "Couldn't save the backup: ${it.message}" }
+        }
+    }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            runCatching {
+                val text = withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)!!.use { it.readBytes().decodeToString() }
+                }
+                BackupCodec.decode(text)
+            }.onSuccess { pendingRestore = it }
+                .onFailure { backupMessage = (it as? IllegalArgumentException)?.message ?: "Couldn't read that file." }
+        }
+    }
 
     fun saveReminder(enabled: Boolean, hour: Int = s.reminderHour, minute: Int = s.reminderMinute) {
         scope.launch {
@@ -107,6 +143,40 @@ fun SettingsScreen(onBack: () -> Unit) {
                     )
                 }
             }
+            SettingsCard("Sound and vibration") {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Sound effects", modifier = Modifier.weight(1f))
+                    Switch(
+                        checked = s.soundEffects,
+                        onCheckedChange = { scope.launch { container.settings.setSoundEffects(it) } },
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Vibrate on answers", modifier = Modifier.weight(1f))
+                    Switch(
+                        checked = s.haptics,
+                        onCheckedChange = { scope.launch { container.settings.setHaptics(it) } },
+                    )
+                }
+            }
+            SettingsCard("Backup") {
+                Text(
+                    "Your progress lives only on this phone. Save it to a file (for example in Google Drive or Downloads) " +
+                        "to move it to a new phone or keep it safe.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = {
+                        backupMessage = null
+                        exportLauncher.launch("guitaringo-backup-${LocalDate.now()}.json")
+                    }) { Text("Save to file") }
+                    OutlinedButton(onClick = {
+                        backupMessage = null
+                        importLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/plain"))
+                    }) { Text("Restore") }
+                }
+                backupMessage?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            }
             SettingsCard("Microphone") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Save chord-check recordings for debugging", modifier = Modifier.weight(1f))
@@ -130,6 +200,33 @@ fun SettingsScreen(onBack: () -> Unit) {
                 TextButton(onClick = { uriHandler.openUri(About.REPO_URL) }) { Text("Source code on GitHub") }
             }
         }
+    }
+
+    pendingRestore?.let { backup ->
+        AlertDialog(
+            onDismissRequest = { pendingRestore = null },
+            title = { Text("Restore this backup?") },
+            text = {
+                Text(
+                    "It has ${backup.summary}. Restoring replaces all the progress and settings on this phone. " +
+                        "This can't be undone.",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingRestore = null
+                    scope.launch {
+                        backupMessage = runCatching {
+                            container.backup.restore(backup)
+                            val r = backup.settings
+                            Reminders.schedule(context, r.reminderEnabled, r.reminderHour, r.reminderMinute)
+                            "Progress restored."
+                        }.getOrElse { "Couldn't restore: ${it.message}" }
+                    }
+                }) { Text("Replace my progress") }
+            },
+            dismissButton = { TextButton(onClick = { pendingRestore = null }) { Text("Cancel") } },
+        )
     }
 
     if (pickTime) {

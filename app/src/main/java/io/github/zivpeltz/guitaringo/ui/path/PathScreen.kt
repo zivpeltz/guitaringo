@@ -188,13 +188,17 @@ private fun UnitCard(
             val state = status.lessonStates[i]
             ListItem(
                 headlineContent = {
-                    Text(lesson.title, fontWeight = if (state == LessonState.Available) FontWeight.Bold else null)
+                    Text(
+                        (if (lesson.exam) "🏆 " else "") + lesson.title,
+                        fontWeight = if (state == LessonState.Available || lesson.exam) FontWeight.Bold else null,
+                    )
                 },
                 supportingContent = {
                     Text(
                         when (state) {
-                            LessonState.Done -> "Done · tap to practise again"
-                            LessonState.Available -> "${lesson.exercises.size} steps · up next"
+                            LessonState.Done -> if (lesson.exam) "Passed · tap to take it again" else "Done · tap to practise again"
+                            LessonState.Available -> "${lesson.exercises.size} steps · " +
+                                if (lesson.exam) "exam: pass with ${Lesson.MAX_EXAM_MISTAKES} mistakes or fewer" else "up next"
                             LessonState.Locked -> "Locked"
                         },
                     )

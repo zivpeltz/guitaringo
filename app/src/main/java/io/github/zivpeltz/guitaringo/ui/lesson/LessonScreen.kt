@@ -1,5 +1,14 @@
 package io.github.zivpeltz.guitaringo.ui.lesson
 
+import androidx.compose.runtime.getValue
+import io.github.zivpeltz.guitaringo.ui.components.rememberFeedback
+import io.github.zivpeltz.guitaringo.ui.components.Confetti
+import io.github.zivpeltz.guitaringo.data.curriculum.Lesson
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -51,8 +60,9 @@ fun LessonScreen(lessonId: String, onClose: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = "Close lesson") }
+                val progress by animateFloatAsState(ui.progress, label = "lesson progress")
                 LinearProgressIndicator(
-                    progress = { ui.progress },
+                    progress = { progress },
                     modifier = Modifier.weight(1f).height(10.dp).padding(end = 12.dp),
                 )
             }
@@ -84,7 +94,8 @@ private fun ExerciseContent(exercise: Exercise, vm: LessonViewModel) {
         is Exercise.IdentifyChord -> IdentifyChordExercise(exercise, chords) { vm.submit(it) }
         is Exercise.FindDiagram -> FindDiagramExercise(exercise, chords) { vm.submit(it) }
         is Exercise.Practice -> PracticeExercise(exercise) { vm.submit(true) }
-        is Exercise.StrumAlong -> StrumAlongExercise(exercise, chords, onDone = { vm.submit(true) }, onSkip = { vm.skip() })
+        is Exercise.StrumAlong -> StrumAlongExercise(exercise, chords, onDone = { vm.submitRhythm(it) }, onSkip = { vm.skip() })
+        is Exercise.PlayNotes -> PlayNotesExercise(exercise, onDone = { vm.submit(true) }, onSkip = { vm.skip() })
         is Exercise.ChordCheck -> ChordCheckExercise(exercise, chords) { passed, skipped ->
             if (skipped) vm.skip() else vm.submit(passed)
         }
@@ -100,13 +111,39 @@ private fun ExerciseContent(exercise: Exercise, vm: LessonViewModel) {
 
 @Composable
 private fun FinishedScreen(ui: LessonUi.Finished, onClose: () -> Unit) {
+    val perfect = ui.gradable > 0 && ui.mistakes == 0
+    // Celebrate a perfect run, a passed exam, a met goal or a new achievement (once the save is in).
+    val celebrate = (ui.exam && ui.passed) || perfect || ui.day?.goalJustMet == true || ui.newAchievements.isNotEmpty()
+    val feedback = rememberFeedback()
+    var celebrated by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(celebrate, ui.day) {
+        if (celebrate && ui.day != null && !celebrated) {
+            celebrated = true
+            feedback.celebrate()
+        }
+    }
+    Box(Modifier.fillMaxSize()) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(if (ui.gradable > 0 && ui.mistakes == 0) "🎉" else "🎸", style = MaterialTheme.typography.displayLarge)
+        val emoji = when {
+            ui.exam && ui.passed -> "🏆"
+            ui.exam -> "📝"
+            perfect -> "🎉"
+            else -> "🎸"
+        }
+        Text(emoji, style = MaterialTheme.typography.displayLarge)
         Text(ui.headline, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        if (ui.exam && !ui.passed) {
+            Text(
+                "You made ${ui.mistakes} mistakes; the exam needs ${Lesson.MAX_EXAM_MISTAKES} or fewer. " +
+                    "Go over the lessons that tripped you up, then try again. Your XP still counts.",
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+            )
+        }
         Text(
             "+${ui.xp} XP",
             style = MaterialTheme.typography.headlineSmall,
@@ -160,5 +197,7 @@ private fun FinishedScreen(ui: LessonUi.Finished, onClose: () -> Unit) {
         Button(onClick = onClose, modifier = Modifier.fillMaxWidth().height(52.dp)) {
             Text("Continue")
         }
+    }
+        if (celebrated) Confetti()
     }
 }

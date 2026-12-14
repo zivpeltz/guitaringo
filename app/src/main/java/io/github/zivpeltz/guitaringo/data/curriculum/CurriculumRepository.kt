@@ -77,6 +77,15 @@ object CurriculumParser {
                             if (e.bpm !in TEMPO) errors += "$where: bpm out of range"
                             if (e.beatsPerBar !in 2..6) errors += "$where: beatsPerBar must be 2-6"
                         }
+                        is Exercise.PlayNotes -> {
+                            val positions = runCatching { e.positions }.getOrNull()
+                            if (positions == null || positions.isEmpty()) {
+                                errors += "$where: notes must look like \"6-5\" (string-fret)"
+                            } else {
+                                if (positions.any { it.string !in 1..6 || it.fret !in 0..15 }) errors += "$where: string 1-6, fret 0-15"
+                                if (positions.zipWithNext().any { (a, b) -> a.midi == b.midi }) errors += "$where: the same note twice in a row can't be told apart"
+                            }
+                        }
                         is Exercise.Info -> Unit
                     }
                 }

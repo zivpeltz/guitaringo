@@ -10,7 +10,11 @@ data class AchievementStats(
     val totalXp: Int,
     val practiceSeconds: Int,
     val completedUnits: Set<String>,
-    val grade1Units: Set<String>,
+    /** Unit ids of each grade. */
+    val unitsByGrade: Map<Int, Set<String>>,
+    val songsCompleted: Int = 0,
+    /** Best percent on the beat in a strum-along or song, if any were scored. */
+    val bestRhythmPercent: Int = 0,
 )
 
 object Achievements {
@@ -31,6 +35,10 @@ object Achievements {
         AchievementDef("practice_10h", "🕰️", "Ten hours in", "Practise for 10 hours in total"),
         AchievementDef("all_8_chords", "✋", "All eight", "Finish the G chord unit"),
         AchievementDef("grade_1", "🎓", "Grade 1 graduate", "Finish every Grade 1 unit"),
+        AchievementDef("grade_2", "🎓", "Grade 2 graduate", "Finish every Grade 2 unit"),
+        AchievementDef("grade_3", "🏅", "Beginner no more", "Finish every Grade 3 unit"),
+        AchievementDef("first_song", "🎵", "Encore", "Play a whole song from start to finish"),
+        AchievementDef("on_the_beat", "🥁", "On the beat", "Score 90% or more in a strum-along or song"),
     )
     private val byId = all.associateBy { it.id }
 
@@ -47,6 +55,10 @@ object Achievements {
         if (s.practiceSeconds >= 3600) add("practice_1h")
         if (s.practiceSeconds >= 36000) add("practice_10h")
         if ("g1u6" in s.completedUnits) add("all_8_chords")
-        if (s.grade1Units.isNotEmpty() && s.completedUnits.containsAll(s.grade1Units)) add("grade_1")
+        for ((grade, units) in s.unitsByGrade) {
+            if (grade in 1..3 && units.isNotEmpty() && s.completedUnits.containsAll(units)) add("grade_$grade")
+        }
+        if (s.songsCompleted >= 1) add("first_song")
+        if (s.bestRhythmPercent >= 90) add("on_the_beat")
     }
 }

@@ -20,7 +20,6 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -38,21 +37,35 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import io.github.zivpeltz.guitaringo.audio.Metronome
 import io.github.zivpeltz.guitaringo.domain.TapTempo
 import io.github.zivpeltz.guitaringo.ui.components.KeepScreenOn
+import io.github.zivpeltz.guitaringo.ui.components.rememberIsChangingConfigurations
+import io.github.zivpeltz.guitaringo.ui.components.retain
 import io.github.zivpeltz.guitaringo.ui.rhythm.BeatDots
+
+/** Keeps the metronome ticking through rotation. */
+private class MetronomeHolder {
+    val metronome = Metronome()
+    var running by mutableStateOf(false)
+
+    fun stop() {
+        running = false
+        metronome.stop()
+    }
+}
 
 /** A metronome: tempo, beats per bar, accent, tap tempo. Stops when the screen is left. */
 @Composable
 fun MetronomePanel(initialBpm: Int = 80, compact: Boolean = false) {
-    val metronome = remember { Metronome() }
+    val holder = retain(onLeave = { it.stop() }) { MetronomeHolder() }
+    val metronome = holder.metronome
+    var running by holder::running
     var bpm by rememberSaveable { mutableIntStateOf(initialBpm.coerceIn(TapTempo.MIN_BPM, TapTempo.MAX_BPM)) }
     var beatsPerBar by rememberSaveable { mutableIntStateOf(4) }
     var accent by rememberSaveable { mutableStateOf(true) }
-    var running by remember { mutableStateOf(false) }
     var inBar by remember { mutableIntStateOf(-1) }
     val tap = remember { TapTempo() }
+    val changingConfig = rememberIsChangingConfigurations()
 
-    DisposableEffect(Unit) { onDispose { metronome.stop() } }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { running = false }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (!changingConfig()) holder.stop() }
     KeepScreenOn(running)
     LaunchedEffect(running) {
         if (!running) {
@@ -60,7 +73,7 @@ fun MetronomePanel(initialBpm: Int = 80, compact: Boolean = false) {
             inBar = -1
             return@LaunchedEffect
         }
-        metronome.start(bpm.toDouble(), beatsPerBar, accent)
+        if (!metronome.isRunning) metronome.start(bpm.toDouble(), beatsPerBar, accent)
         while (true) {
             withFrameMillis { }
             inBar = metronome.currentBeat()?.inBar ?: -1

@@ -19,12 +19,9 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,6 +45,8 @@ import io.github.zivpeltz.guitaringo.ui.appContainer
 import io.github.zivpeltz.guitaringo.ui.components.ChordDiagram
 import io.github.zivpeltz.guitaringo.ui.components.KeepScreenOn
 import io.github.zivpeltz.guitaringo.ui.components.MicPermission
+import io.github.zivpeltz.guitaringo.ui.components.rememberIsChangingConfigurations
+import io.github.zivpeltz.guitaringo.ui.components.retain
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -84,12 +83,18 @@ class PlayAlongController(private val container: AppContainer, private val scope
         private set
     var micError by mutableStateOf<String?>(null)
         private set
+    /** Counts finished runs, so a screen can react to each one exactly once. */
+    var runs by mutableIntStateOf(0)
+        private set
+    /** True if the last run went to the end rather than being stopped. */
+    var completed by mutableStateOf(false)
+        private set
 
     private val metronome = Metronome()
     private var job: Job? = null
     @Volatile private var stopRequested = false
 
-    fun start(beats: Int, bpm: Int, beatsPerBar: Int, listen: Boolean, onDone: () -> Unit = {}) {
+    fun start(beats: Int, bpm: Int, beatsPerBar: Int, listen: Boolean) {
         cancel()
         result = null
         strums = 0
@@ -136,6 +141,7 @@ class PlayAlongController(private val container: AppContainer, private val scope
                 delay(16)
             }
             val played = if (stopRequested) beat.coerceIn(0, beats) else beats
+            completed = !stopRequested
             val metronomeStart = metronome.startedAtNanos
             metronome.stop()
             listener?.cancelAndJoin()
@@ -149,7 +155,7 @@ class PlayAlongController(private val container: AppContainer, private val scope
             }
             beatInBar = -1
             phase = Phase.Done
-            onDone()
+            runs++
         }
     }
 
@@ -174,14 +180,16 @@ class PlayAlongController(private val container: AppContainer, private val scope
     }
 }
 
-/** A [PlayAlongController] tied to the screen: stops when the screen goes away or the app is hidden. */
+/**
+ * A [PlayAlongController] for this screen. It keeps playing through rotation, and stops when the
+ * screen goes away or the app is hidden.
+ */
 @Composable
 fun rememberPlayAlong(): PlayAlongController {
     val container = appContainer()
-    val scope = rememberCoroutineScope()
-    val controller = remember { PlayAlongController(container, scope) }
-    DisposableEffect(Unit) { onDispose { controller.cancel() } }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { controller.cancel() }
+    val controller = retain(onLeave = { it.cancel() }) { scope -> PlayAlongController(container, scope) }
+    val changingConfig = rememberIsChangingConfigurations()
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (!changingConfig()) controller.cancel() }
     KeepScreenOn(controller.phase == PlayAlongController.Phase.CountIn || controller.phase == PlayAlongController.Phase.Playing)
     return controller
 }
@@ -305,6 +313,11 @@ fun ListenToggle(mic: MicPermission, listen: Boolean, onListen: (Boolean) -> Uni
             }
             Switch(checked = listen, onCheckedChange = onListen)
         }
+        Text(
+            "Tip: the mic hears your voice too, so count in your head while it's listening.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     } else {
         TextButton(onClick = mic.request) { Text("🎤 Score my timing with the microphone") }
     }

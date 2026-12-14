@@ -1,0 +1,1141 @@
+{
+  "units": [
+    {
+      "id": "g3u0",
+      "grade": 3,
+      "title": "Practise smarter",
+      "description": "Plan your practice, work in focused blocks and give your fingers a workout.",
+      "externalUrl": "https://www.justinguitar.com/classes/beginner-guitar-course-grade-three",
+      "lessons": [
+        {
+          "id": "g3u0l1",
+          "title": "Planning practice",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "A routine",
+              "text": "Twenty focused minutes beat an hour of noodling. Before you pick up the guitar, decide what you'll work on and for how long: five minutes of chord changes, five on a scale, ten on a song.\n\nAdd one new thing at a time, and drop items once they're easy."
+            },
+            {
+              "type": "info",
+              "title": "Short, timed blocks",
+              "text": "Short, timed blocks keep you focused. Set a timer for ten minutes on one thing only, stop when it rings, rest for a couple of minutes, then start the next block."
+            },
+            {
+              "type": "choice",
+              "question": "What's the best use of twenty minutes?",
+              "options": [
+                "A few planned, focused blocks",
+                "Playing whatever comes to mind",
+                "One long run-through of everything you know"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "When should you add something new to your routine?",
+              "options": [
+                "One thing at a time, as older items get easier",
+                "As much as possible, every day",
+                "Only after you've mastered everything"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "practice",
+              "title": "One focused block",
+              "text": "Pick the thing that's hardest for you right now (a change, the F chord, a scale) and work only on that until the timer ends.",
+              "seconds": 300
+            }
+          ]
+        },
+        {
+          "id": "g3u0l2",
+          "title": "Finger workout",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "One finger per fret",
+              "text": "This workout uses one finger per fret: frets 1 to 4 with fingers 1 to 4, on each string. It isn't music, but it builds strength, accuracy and independence in every finger, especially the pinky.\n\nKeep your fingers close to the strings, and go slowly enough that every note is clean."
+            },
+            {
+              "type": "play_notes",
+              "title": "Frets 1 to 4, low strings",
+              "text": "Frets 1, 2, 3, 4 on the low E, then the A, then the D string.",
+              "notes": [
+                "6-1",
+                "6-2",
+                "6-3",
+                "6-4",
+                "5-1",
+                "5-2",
+                "5-3",
+                "5-4",
+                "4-1",
+                "4-2",
+                "4-3",
+                "4-4"
+              ]
+            },
+            {
+              "type": "play_notes",
+              "title": "Frets 1 to 4, high strings",
+              "text": "The same on the G, B and high E strings.",
+              "notes": [
+                "3-1",
+                "3-2",
+                "3-3",
+                "3-4",
+                "2-1",
+                "2-2",
+                "2-3",
+                "2-4",
+                "1-1",
+                "1-2",
+                "1-3",
+                "1-4"
+              ]
+            },
+            {
+              "type": "practice",
+              "title": "Workout with the metronome",
+              "text": "Play the whole workout, one note per click, with alternate picking. When it's easy, speed up by 5 BPM.",
+              "seconds": 120,
+              "tool": "metronome",
+              "bpm": 60
+            }
+          ]
+        },
+        {
+          "id": "g3u0l3",
+          "title": "Notes on the neck",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "Note names",
+              "text": "The natural notes go A B C D E F G and start again. There's a fret between most neighbours, but B–C and E–F sit right next to each other.\n\nOn the low E string: open is E, 1st fret F, 3rd G, 5th A, 7th B, 8th C, 10th D, and the 12th fret is E again, an octave up."
+            },
+            {
+              "type": "choice",
+              "question": "Which note is at the 5th fret of the low E string?",
+              "options": [
+                "A",
+                "G",
+                "B"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "Which pairs of natural notes have no fret between them?",
+              "options": [
+                "B–C and E–F",
+                "A–B and D–E",
+                "C–D and G–A"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "What's at the 12th fret of any string?",
+              "options": [
+                "The open string's note, an octave higher",
+                "A completely different note",
+                "The note a fifth higher"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "play_notes",
+              "title": "Find the notes",
+              "text": "Play G, A, B, C and D on the low E string, in that order.",
+              "notes": [
+                "6-3",
+                "6-5",
+                "6-7",
+                "6-8",
+                "6-10"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g3u1",
+      "grade": 3,
+      "title": "Melodies and moving shapes",
+      "description": "Read tab, play a traditional melody and move chord shapes up the neck.",
+      "externalUrl": "https://www.justinguitar.com/classes/beginner-guitar-course-grade-three",
+      "lessons": [
+        {
+          "id": "g3u1l1",
+          "title": "More about tab",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "Tab in a minute",
+              "text": "Tab shows the six strings as lines, high E on top. Numbers are frets; 0 is an open string.\n\nNumbers stacked straight on top of each other are played together, as a chord. Letters between numbers show techniques: h for a hammer-on, p for a pull-off, / for a slide up."
+            },
+            {
+              "type": "choice",
+              "question": "In tab, which string is the top line?",
+              "options": [
+                "The thin high E",
+                "The thick low E",
+                "The G string"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "Numbers stacked straight above each other mean…",
+              "options": [
+                "Play them together, as a chord",
+                "Play them from top to bottom",
+                "Repeat the note"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "What does tab usually not show?",
+              "options": [
+                "The rhythm",
+                "Which fret",
+                "Which string"
+              ],
+              "answer": 0,
+              "explanation": "Most tab doesn't show how long notes last, so listen to the music to get the rhythm."
+            }
+          ]
+        },
+        {
+          "id": "g3u1l2",
+          "title": "A first melody",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "When the Saints",
+              "text": "\"When the Saints Go Marching In\" is a traditional tune. Its opening lines use five notes near the nut: C (3rd fret, A string), D (open D string), E (2nd fret, D string), F (3rd fret, D string) and G (open G string)."
+            },
+            {
+              "type": "play_notes",
+              "title": "The first line",
+              "text": "Twice: C, E, F, G. Hold the G each time.",
+              "notes": [
+                "5-3",
+                "4-2",
+                "4-3",
+                "3-0",
+                "5-3",
+                "4-2",
+                "4-3",
+                "3-0"
+              ]
+            },
+            {
+              "type": "play_notes",
+              "title": "The next line",
+              "text": "C, E, F, G, then down: E, C, E, D.",
+              "notes": [
+                "5-3",
+                "4-2",
+                "4-3",
+                "3-0",
+                "4-2",
+                "5-3",
+                "4-2",
+                "4-0"
+              ]
+            },
+            {
+              "type": "practice",
+              "title": "Play it with feeling",
+              "text": "Play both lines in a row, holding the long notes. Then strum the song's chords on the Songs page, and hum the melody over them.",
+              "seconds": 60
+            }
+          ]
+        },
+        {
+          "id": "g3u1l3",
+          "title": "Moving shapes up",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "Same shape, new chord",
+              "text": "Shapes with no open strings can slide anywhere. The full F is an E shape with your 1st finger acting as the nut: slide the whole thing up two frets and it's G, at the 5th fret it's A.\n\nThe chord is always named after the note under the barre on the low E string."
+            },
+            {
+              "type": "choice",
+              "question": "Slide the full F barre up two frets. Which chord is it now?",
+              "options": [
+                "G",
+                "F♯",
+                "A"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "Where is the E-shape barre chord for A?",
+              "options": [
+                "5th fret",
+                "2nd fret",
+                "7th fret"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "practice",
+              "title": "Slide the shape",
+              "text": "Play the full F, then slide it to the 3rd fret (G) and the 5th fret (A), keeping the shape locked. Four strums on each.",
+              "seconds": 90
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g3u2",
+      "grade": 3,
+      "title": "Fingers and triads",
+      "description": "Strum with your fingers, picking patterns and small three-note chords.",
+      "externalUrl": "https://www.justinguitar.com/classes/beginner-guitar-course-grade-three",
+      "lessons": [
+        {
+          "id": "g3u2l1",
+          "title": "Finger strumming",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "No pick needed",
+              "text": "Strumming with your fingers gives a softer, warmer sound. Brush down with the back of your index fingernail and up with the pad of the finger, or strum down with the side of your thumb for an even rounder tone.\n\nKeep your wrist loose, just like with a pick."
+            },
+            {
+              "type": "choice",
+              "question": "Which part of the finger brushes down in finger strumming?",
+              "options": [
+                "The back of the nail",
+                "The knuckle",
+                "The palm"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "strum_along",
+              "title": "Soft strumming",
+              "text": "Strum with your index finger, one gentle strum per click.",
+              "chords": [
+                "Em",
+                "C",
+                "G",
+                "D"
+              ],
+              "bpm": 70,
+              "loops": 2
+            }
+          ]
+        },
+        {
+          "id": "g3u2l2",
+          "title": "Picking patterns",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "The thumb keeps time",
+              "text": "In picking patterns, the thumb usually plays a bass note on the beat while the fingers fill in between. Switching the thumb between two bass strings (an alternating bass) gives the pattern a gentle bounce."
+            },
+            {
+              "type": "play_notes",
+              "title": "Pattern on C",
+              "text": "Thumb alternates between the A string (3rd fret) and the D string (2nd fret); your fingers pick the G and B strings in between.",
+              "notes": [
+                "5-3",
+                "3-0",
+                "2-1",
+                "3-0",
+                "4-2",
+                "3-0",
+                "2-1",
+                "3-0"
+              ]
+            },
+            {
+              "type": "play_notes",
+              "title": "Pattern on G",
+              "text": "Thumb on the low E (3rd fret), then the D string; fingers on the B and G strings in between.",
+              "notes": [
+                "6-3",
+                "2-0",
+                "3-0",
+                "2-0",
+                "4-0",
+                "2-0",
+                "3-0",
+                "2-0"
+              ]
+            },
+            {
+              "type": "practice",
+              "title": "Pattern through a progression",
+              "text": "C for two rounds of the pattern, then G, then Am (thumb on the A string), then C again. Let the notes ring into each other.",
+              "seconds": 120
+            }
+          ]
+        },
+        {
+          "id": "g3u2l3",
+          "title": "Triads",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "Three-note chords",
+              "text": "A triad is a chord in its simplest form: three notes, the root, the 3rd and the 5th. Open chords double some of them across six strings; a triad on the top three strings is small, bright and easy to move.\n\nTry the top three strings of your D chord: 2nd fret on the G string, 3rd on the B, 2nd on the high E. That's a D triad."
+            },
+            {
+              "type": "choice",
+              "question": "How many different notes are in a triad?",
+              "options": [
+                "Three",
+                "Two",
+                "Six"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "A triad is the root, the 3rd and…",
+              "options": [
+                "The 5th",
+                "The 7th",
+                "The 2nd"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "info",
+              "title": "Moving the triad",
+              "text": "Slide that D triad up so it sits at the 7th fret of the G string (8th on the B, 7th on the high E): it's a G triad. At the 9th fret it's A. That's D, G and A, the three main chords of the key of D, all high up the neck."
+            },
+            {
+              "type": "play_notes",
+              "title": "Triad arpeggios",
+              "text": "The D, G and A triads, one note at a time from the G string up.",
+              "notes": [
+                "3-2",
+                "2-3",
+                "1-2",
+                "3-7",
+                "2-8",
+                "1-7",
+                "3-9",
+                "2-10",
+                "1-9"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g3u3",
+      "grade": 3,
+      "title": "Blues in E",
+      "description": "B7, the 12-bar in E, and hammer-ons and pull-offs.",
+      "externalUrl": "https://www.justinguitar.com/classes/beginner-guitar-course-grade-three",
+      "lessons": [
+        {
+          "id": "g3u3l1",
+          "title": "B7",
+          "exercises": [
+            {
+              "type": "learn_chord",
+              "chord": "B7",
+              "text": "B7 uses all four fingers: 2nd finger on the 2nd fret of the A string, 1st finger on the 1st fret of the D string, 3rd finger on the 2nd fret of the G string, 4th finger on the 2nd fret of the high E. The B string rings open. Don't play the low E."
+            },
+            {
+              "type": "chord_check",
+              "chord": "B7"
+            },
+            {
+              "type": "find_diagram",
+              "chord": "B7",
+              "options": [
+                "B7",
+                "E7",
+                "A7"
+              ]
+            },
+            {
+              "type": "changes",
+              "chords": [
+                "E7",
+                "B7"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "g3u3l2",
+          "title": "The 12-bar in E",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "Same blues, new key",
+              "text": "Move the 12-bar to E and the chords become E7, A7 and B7:\n\nE7  E7  E7  E7\nA7  A7  E7  E7\nB7  A7  E7  B7\n\nIt's the same pattern as in A, starting on a different chord."
+            },
+            {
+              "type": "choice",
+              "question": "In a 12-bar in E, which chord is in bar 9?",
+              "options": [
+                "B7",
+                "A7",
+                "E7"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "changes",
+              "chords": [
+                "A7",
+                "B7"
+              ]
+            },
+            {
+              "type": "strum_along",
+              "title": "12-bar blues in E",
+              "text": "The 12 bars in E, one strum per beat.",
+              "chords": [
+                "E7",
+                "E7",
+                "E7",
+                "E7",
+                "A7",
+                "A7",
+                "E7",
+                "E7",
+                "B7",
+                "A7",
+                "E7",
+                "B7"
+              ],
+              "bpm": 84,
+              "loops": 1
+            }
+          ]
+        },
+        {
+          "id": "g3u3l3",
+          "title": "Hammer-ons and pull-offs",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "Notes without picking",
+              "text": "A hammer-on sounds a second note without picking: pick a note, then bring another finger down firmly on a higher fret of the same string. A pull-off is the reverse: with both fingers down, pick the higher note, then flick the top finger off sideways so the lower note sounds.\n\nIn tab they're written with h and p: 0h2 or 2p0."
+            },
+            {
+              "type": "choice",
+              "question": "In a hammer-on, how many times do you pick?",
+              "options": [
+                "Once, for the first note",
+                "Twice",
+                "Not at all"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "In tab, 2p0 means…",
+              "options": [
+                "Pick the 2nd fret, then pull off to the open string",
+                "Play the 2nd fret and the open string together",
+                "Pick the open string, then hammer on"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "play_notes",
+              "title": "Hammer-ons in E",
+              "text": "The E minor pentatonic in open position: on each string, pick the open note and hammer on to the fretted one.",
+              "notes": [
+                "6-0",
+                "6-3",
+                "5-0",
+                "5-2",
+                "4-0",
+                "4-2",
+                "3-0",
+                "3-2"
+              ]
+            },
+            {
+              "type": "play_notes",
+              "title": "Pull-offs back down",
+              "text": "Back down: pick the fretted note and pull off to the open string, on each string.",
+              "notes": [
+                "3-2",
+                "3-0",
+                "4-2",
+                "4-0",
+                "5-2",
+                "5-0",
+                "6-3",
+                "6-0"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g3u4",
+      "grade": 3,
+      "title": "Chords in keys",
+      "description": "Why some chords belong together, and how to find them in a key.",
+      "externalUrl": "https://www.justinguitar.com/classes/beginner-guitar-course-grade-three",
+      "lessons": [
+        {
+          "id": "g3u4l1",
+          "title": "What a key is",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "A family of chords",
+              "text": "A key is a family of notes and chords that sound like they belong together. A song in G mostly uses the chords of the key of G.\n\nNumber the chords from the key's home note. In a major key, the I, IV and V chords are major and the vi chord is minor. In G that's G (I), C (IV), D (V) and Em (vi)."
+            },
+            {
+              "type": "choice",
+              "question": "In the key of G, which chord is the V?",
+              "options": [
+                "D",
+                "C",
+                "Em"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "In the key of G, which chord is the vi?",
+              "options": [
+                "Em",
+                "Am",
+                "D"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "In a major key, which of these chords is minor?",
+              "options": [
+                "vi",
+                "IV",
+                "V"
+              ],
+              "answer": 0
+            }
+          ]
+        },
+        {
+          "id": "g3u4l2",
+          "title": "Keys for open chords",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "Five friendly keys",
+              "text": "The I, IV, V and vi chords of keys that suit open chords:\n\n• C: C, F, G, Am\n• G: G, C, D, Em\n• D: D, G, A, Bm\n• A: A, D, E, F♯m\n• E: E, A, B, C♯m\n\nBm, F♯m and C♯m are barre chords. Until they're comfortable, songs in C, G and D are the easiest."
+            },
+            {
+              "type": "choice",
+              "question": "Which chord is the IV in the key of D?",
+              "options": [
+                "G",
+                "A",
+                "Em"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "Which chord is the V in the key of A?",
+              "options": [
+                "E",
+                "D",
+                "B"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "Which chord is the vi in the key of C?",
+              "options": [
+                "Am",
+                "Dm",
+                "Em"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "A song uses D, A, Bm and G. Which key is it probably in?",
+              "options": [
+                "D",
+                "A",
+                "G"
+              ],
+              "answer": 0
+            }
+          ]
+        },
+        {
+          "id": "g3u4l3",
+          "title": "Using keys",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "Why it helps",
+              "text": "Keys help you guess a song's chords, write your own progressions and choose notes for a solo. The minor pentatonic built on the vi chord's root fits the whole key: in G, that's E minor pentatonic."
+            },
+            {
+              "type": "info",
+              "title": "A famous progression",
+              "text": "I–V–vi–IV is behind a huge number of pop songs. In G it's G, D, Em, C. In C it's C, G, Am, F."
+            },
+            {
+              "type": "choice",
+              "question": "What is I–V–vi–IV in the key of G?",
+              "options": [
+                "G, D, Em, C",
+                "G, C, D, Em",
+                "G, Em, C, D"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "strum_along",
+              "title": "I–V–vi–IV in G",
+              "text": "One strum per click.",
+              "chords": [
+                "G",
+                "D",
+                "Em",
+                "C"
+              ],
+              "bpm": 76,
+              "loops": 3
+            },
+            {
+              "type": "strum_along",
+              "title": "I–V–vi–IV in C",
+              "text": "The same progression in C. Use the small F if the full one isn't ready yet.",
+              "chords": [
+                "C",
+                "G",
+                "Am",
+                "F"
+              ],
+              "bpm": 72,
+              "loops": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g3u5",
+      "grade": 3,
+      "title": "Vibrato and sevenths",
+      "description": "Make notes sing with vibrato, and add G7 and C7.",
+      "externalUrl": "https://www.justinguitar.com/classes/beginner-guitar-course-grade-three",
+      "lessons": [
+        {
+          "id": "g3u5l1",
+          "title": "Vibrato",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "Making a note sing",
+              "text": "Vibrato is a small, regular wobble in pitch. On guitar you push the string slightly sideways and let it back, again and again, in an even rhythm. Turn your hand from the wrist, as if turning a door handle, rather than pushing with the finger alone.\n\nEven is better than fast. Start slow and wide, then try it quicker and narrower."
+            },
+            {
+              "type": "choice",
+              "question": "Where should the vibrato movement come from?",
+              "options": [
+                "Turning the wrist and hand",
+                "Only the fingertip",
+                "Sliding the arm up and down the neck"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "practice",
+              "title": "Slow vibrato",
+              "text": "On the 7th fret of the G string with your 3rd finger (the 1st and 2nd fingers resting behind it), push the string up a little on each click and let it back down in between. Then try two wobbles per click.",
+              "seconds": 90,
+              "tool": "metronome",
+              "bpm": 60
+            },
+            {
+              "type": "play_notes",
+              "title": "A lick to shake",
+              "text": "A short phrase from the A minor pentatonic. Hold the last note and add vibrato.",
+              "notes": [
+                "2-8",
+                "2-5",
+                "3-7",
+                "3-5",
+                "4-7"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "g3u5l2",
+          "title": "G7 and C7",
+          "exercises": [
+            {
+              "type": "learn_chord",
+              "chord": "G7",
+              "text": "G with an F on top: 3rd finger on the 3rd fret of the low E, 2nd finger on the 2nd fret of the A string, 1st finger on the 1st fret of the high E."
+            },
+            {
+              "type": "learn_chord",
+              "chord": "C7",
+              "text": "From C, add your 4th finger on the 3rd fret of the G string."
+            },
+            {
+              "type": "identify_chord",
+              "chord": "G7",
+              "options": [
+                "G7",
+                "G",
+                "C7"
+              ]
+            },
+            {
+              "type": "identify_chord",
+              "chord": "C7",
+              "options": [
+                "C7",
+                "C",
+                "G7"
+              ]
+            },
+            {
+              "type": "chord_check",
+              "chord": "G7"
+            },
+            {
+              "type": "info",
+              "title": "Pulling home",
+              "text": "A 7th chord wants to move to the chord a fifth below it: G7 pulls strongly towards C, and C7 towards F. That's why the V chord of a key is often played as a 7th just before going home to I."
+            },
+            {
+              "type": "choice",
+              "question": "In the key of C, where does G7 usually lead?",
+              "options": [
+                "To C",
+                "To G",
+                "To Am"
+              ],
+              "answer": 0
+            }
+          ]
+        },
+        {
+          "id": "g3u5l3",
+          "title": "Sevenths at work",
+          "exercises": [
+            {
+              "type": "changes",
+              "chords": [
+                "G7",
+                "C"
+              ]
+            },
+            {
+              "type": "changes",
+              "chords": [
+                "C",
+                "C7"
+              ]
+            },
+            {
+              "type": "strum_along",
+              "title": "Home and away",
+              "text": "C, C7, F, G7: hear how each 7th leans into the next chord.",
+              "chords": [
+                "C",
+                "C7",
+                "F",
+                "G7"
+              ],
+              "bpm": 76,
+              "loops": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g3u6",
+      "grade": 3,
+      "title": "Grade 3 review",
+      "description": "Bm, a final review and the Grade 3 exam.",
+      "externalUrl": "https://www.justinguitar.com/classes/beginner-guitar-course-grade-three",
+      "lessons": [
+        {
+          "id": "g3u6l1",
+          "title": "Bm",
+          "exercises": [
+            {
+              "type": "learn_chord",
+              "chord": "Bm",
+              "text": "Bm is the Am shape moved up two frets, with your 1st finger as a barre across the A to high E strings at the 2nd fret. Then: 3rd finger on the 4th fret of the D string, 4th finger on the 4th fret of the G string, 2nd finger on the 3rd fret of the B string. Don't play the low E."
+            },
+            {
+              "type": "chord_check",
+              "chord": "Bm"
+            },
+            {
+              "type": "find_diagram",
+              "chord": "Bm",
+              "options": [
+                "Bm",
+                "B7",
+                "D"
+              ]
+            },
+            {
+              "type": "changes",
+              "chords": [
+                "D",
+                "Bm"
+              ]
+            },
+            {
+              "type": "strum_along",
+              "title": "D, A, Bm, G",
+              "text": "I–V–vi–IV in D, one strum per click.",
+              "chords": [
+                "D",
+                "A",
+                "Bm",
+                "G"
+              ],
+              "bpm": 72,
+              "loops": 2
+            }
+          ]
+        },
+        {
+          "id": "g3u6l2",
+          "title": "Grade 3 review",
+          "exercises": [
+            {
+              "type": "choice",
+              "question": "What's the best way to fit practice into a busy day?",
+              "options": [
+                "Short, focused blocks with a plan",
+                "Only practise when you have an hour",
+                "Play songs you already know"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "Which note is at the 8th fret of the low E string?",
+              "options": [
+                "C",
+                "B",
+                "D"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "What is the vi chord in the key of D?",
+              "options": [
+                "Bm",
+                "Em",
+                "F♯m"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "What does an h mean in tab?",
+              "options": [
+                "A hammer-on",
+                "Hold the note",
+                "Play harder"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "identify_chord",
+              "chord": "B7",
+              "options": [
+                "B7",
+                "Bm",
+                "E7"
+              ]
+            },
+            {
+              "type": "find_diagram",
+              "chord": "C7",
+              "options": [
+                "C7",
+                "C",
+                "G7"
+              ]
+            },
+            {
+              "type": "play_notes",
+              "title": "E minor pentatonic",
+              "text": "The open-position shape, up and back down.",
+              "notes": [
+                "6-0",
+                "6-3",
+                "5-0",
+                "5-2",
+                "4-0",
+                "4-2",
+                "3-0",
+                "3-2",
+                "2-0",
+                "2-3",
+                "1-0",
+                "1-3",
+                "1-0",
+                "2-3",
+                "2-0",
+                "3-2",
+                "3-0",
+                "4-2",
+                "4-0",
+                "5-2",
+                "5-0",
+                "6-3",
+                "6-0"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "g3u6l3",
+          "title": "Grade 3 exam",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "The Grade 3 exam",
+              "text": "Ten questions from across Grade 3. Pass with 2 mistakes or fewer to finish the beginner grades. Your XP counts either way, and you can retake it whenever you like."
+            },
+            {
+              "type": "identify_chord",
+              "chord": "Bm",
+              "options": [
+                "Bm",
+                "B7",
+                "Dm"
+              ]
+            },
+            {
+              "type": "find_diagram",
+              "chord": "G7",
+              "options": [
+                "G7",
+                "G",
+                "C7"
+              ]
+            },
+            {
+              "type": "identify_chord",
+              "chord": "B7",
+              "options": [
+                "B7",
+                "E7",
+                "Bm"
+              ]
+            },
+            {
+              "type": "choice",
+              "question": "Which chords are I, IV and V in the key of A?",
+              "options": [
+                "A, D, E",
+                "A, E, F♯m",
+                "A, C, D"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "Which chord is the IV in the key of C?",
+              "options": [
+                "F",
+                "G",
+                "Am"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "What's at the 5th fret of the low E string?",
+              "options": [
+                "A",
+                "G",
+                "B"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "A triad has how many different notes?",
+              "options": [
+                "Three",
+                "Four",
+                "Two"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "How do you play a pull-off?",
+              "options": [
+                "Pick the higher note, then flick that finger off",
+                "Pick both notes",
+                "Slide from one note to the other"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "In a 12-bar blues in E, what's the last chord?",
+              "options": [
+                "B7",
+                "E7",
+                "A7"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "Which makes better vibrato?",
+              "options": [
+                "An even, steady wobble",
+                "Wobbling as fast as possible",
+                "Pressing harder on the fret"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "chord_check",
+              "chord": "B7"
+            }
+          ],
+          "exam": true
+        }
+      ]
+    }
+  ]
+}

@@ -49,6 +49,8 @@ import io.github.zivpeltz.guitaringo.ui.components.ChordDiagram
 import io.github.zivpeltz.guitaringo.ui.appContainer
 import io.github.zivpeltz.guitaringo.ui.components.KeepScreenOn
 import io.github.zivpeltz.guitaringo.ui.components.rememberMicPermission
+import io.github.zivpeltz.guitaringo.ui.components.rememberFeedback
+import io.github.zivpeltz.guitaringo.ui.components.retain
 import io.github.zivpeltz.guitaringo.ui.rhythm.BarChart
 import io.github.zivpeltz.guitaringo.ui.rhythm.ListenToggle
 import io.github.zivpeltz.guitaringo.ui.rhythm.PlayAlongController.Phase
@@ -58,7 +60,6 @@ import io.github.zivpeltz.guitaringo.ui.rhythm.StrumCounter
 import io.github.zivpeltz.guitaringo.ui.rhythm.rememberPlayAlong
 import io.github.zivpeltz.guitaringo.ui.tools.MetronomePanel
 import io.github.zivpeltz.guitaringo.ui.tuner.TunerPanel
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import kotlinx.coroutines.delay
 
@@ -129,12 +130,16 @@ private fun <T> Quiz(
 ) {
     var selected by remember { mutableStateOf<T?>(null) }
     var checked by remember { mutableStateOf(false) }
+    val feedback = rememberFeedback()
     val shuffled = remember { options.shuffled() }
 
     ExerciseLayout(
         bottom = {
             if (!checked) {
-                PrimaryButton("Check", enabled = selected != null) { checked = true }
+                PrimaryButton("Check", enabled = selected != null) {
+                    checked = true
+                    if (selected == correct) feedback.correct() else feedback.wrong()
+                }
             } else {
                 val right = selected == correct
                 Surface(
@@ -269,8 +274,8 @@ private fun formatTime(seconds: Int) = "%d:%02d".format(seconds / 60, seconds % 
 
 @Composable
 fun PracticeExercise(e: Exercise.Practice, onDone: () -> Unit) {
-    var remaining by remember { mutableIntStateOf(e.seconds) }
-    var running by remember { mutableStateOf(false) }
+    var remaining by rememberSaveable { mutableIntStateOf(e.seconds) }
+    var running by rememberSaveable { mutableStateOf(false) }
     KeepScreenOn(running)
     LaunchedEffect(running) {
         while (running && remaining > 0) {
@@ -326,18 +331,16 @@ fun ChangesExercise(
     onSkip: () -> Unit,
 ) {
     val (a, b) = exercise.chords.map(chords::getValue)
-    var phase by remember { mutableStateOf(ChangesPhase.Ready) }
-    var remaining by remember { mutableIntStateOf(exercise.seconds) }
-    var countText by remember { mutableStateOf("") }
+    var phase by rememberSaveable { mutableStateOf(ChangesPhase.Ready) }
+    var remaining by rememberSaveable { mutableIntStateOf(exercise.seconds) }
+    var countText by rememberSaveable { mutableStateOf("") }
     var best by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(Unit) { best = loadBest(a.id, b.id) }
     KeepScreenOn(phase == ChangesPhase.Running)
     val mic = rememberMicPermission()
     var useMic by rememberSaveable { mutableStateOf(true) }
     val container = appContainer()
-    val scope = rememberCoroutineScope()
-    val counter = remember { StrumCounter(container, scope) }
-    DisposableEffect(Unit) { onDispose { counter.stop() } }
+    val counter = retain(onLeave = { it.stop() }) { scope -> StrumCounter(container, scope) }
     LaunchedEffect(phase) {
         if (phase == ChangesPhase.Counting) {
             counter.stop()
@@ -446,7 +449,7 @@ fun ChangesExercise(
 // ---- Strum along ----
 
 @Composable
-fun StrumAlongExercise(e: Exercise.StrumAlong, chords: Map<String, Chord>, onDone: () -> Unit, onSkip: () -> Unit) {
+fun StrumAlongExercise(e: Exercise.StrumAlong, chords: Map<String, Chord>, onDone: (percent: Int?) -> Unit, onSkip: () -> Unit) {
     val player = rememberPlayAlong()
     val mic = rememberMicPermission()
     var listen by rememberSaveable { mutableStateOf(true) }
@@ -463,7 +466,7 @@ fun StrumAlongExercise(e: Exercise.StrumAlong, chords: Map<String, Chord>, onDon
                     modifier = Modifier.fillMaxWidth().height(52.dp),
                 ) { Text("Stop") }
                 Phase.Done -> {
-                    PrimaryButton("Continue", onClick = onDone)
+                    PrimaryButton("Continue") { onDone(player.result?.percent) }
                     TextButton(onClick = { player.reset() }, modifier = Modifier.fillMaxWidth()) { Text("Try again") }
                 }
             }

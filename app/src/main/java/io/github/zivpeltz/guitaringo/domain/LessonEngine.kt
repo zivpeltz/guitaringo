@@ -71,6 +71,7 @@ object XpRules {
     const val FIRST_TRY_CORRECT = 2
     const val PRACTICE_DONE = 5
     const val PERFECT_BONUS = 5
+    const val SONG_COMPLETE = 10
 
     fun lessonXp(exercises: List<Exercise>, missedIndices: Set<Int>, skippedIndices: Set<Int> = emptySet()): Int {
         var xp = LESSON_COMPLETE

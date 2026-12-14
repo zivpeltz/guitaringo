@@ -97,6 +97,26 @@ class ProgressRepository(private val db: AppDatabase) {
         return DayOutcome(goalJustMet = !old.goalMet && new.goalMet, day = new)
     }
 
+    /**
+     * Logs a play-along song: practice time, XP for the minutes played plus [XpRules.SONG_COMPLETE] if it
+     * was played to the end, and the timing score ([percent], or null if the mic was off).
+     */
+    suspend fun recordSong(
+        songId: String,
+        seconds: Int,
+        completed: Boolean,
+        percent: Int?,
+        goalSeconds: Int,
+        now: Long = System.currentTimeMillis(),
+        today: LocalDate = LocalDate.now(),
+    ): Pair<Int, DayOutcome> = db.withTransaction {
+        val xp = XpRules.freePracticeXp(seconds) + if (completed) XpRules.SONG_COMPLETE else 0
+        dao.insertResults(
+            listOf(ExerciseResult(exerciseId = "song:$songId", timestamp = now, success = completed, score = percent ?: -1, durationSec = seconds)),
+        )
+        xp to addToDay(xp, seconds, goalSeconds, today)
+    }
+
     /** For people who already know a unit's material: open it without finishing the one before. */
     suspend fun unlockUnit(unitId: String) {
         val unit = dao.getUnit(unitId) ?: UnitProgress(unitId)
@@ -138,7 +158,9 @@ class ProgressRepository(private val db: AppDatabase) {
             totalXp = days.sumOf { it.xp },
             practiceSeconds = days.sumOf { it.practiceSeconds },
             completedUnits = completedUnits,
-            grade1Units = curriculum.units.filter { it.grade == 1 }.map { it.id }.toSet(),
+            unitsByGrade = curriculum.units.groupBy { it.grade }.mapValues { (_, us) -> us.map { it.id }.toSet() },
+            songsCompleted = dao.songsCompleted(),
+            bestRhythmPercent = dao.bestRhythmPercent() ?: 0,
         )
         val new = Achievements.earned(stats) - dao.achievementIds().toSet()
         new.forEach { dao.unlockAchievement(Achievement(it, now)) }

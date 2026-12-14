@@ -1,0 +1,1224 @@
+{
+  "units": [
+    {
+      "id": "g2u0",
+      "grade": 2,
+      "title": "First scale and eighth notes",
+      "description": "Hold a pick properly, learn your first scale and strum twice per beat.",
+      "externalUrl": "https://www.justinguitar.com/classes/beginner-guitar-course-grade-two",
+      "lessons": [
+        {
+          "id": "g2u0l1",
+          "title": "Holding a pick",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "The grip",
+              "text": "Lay the pick on the side of your index finger's last joint, pointing away from you, and press the pad of your thumb flat on top. Only a few millimetres of the tip should poke out.\n\nHold it firmly enough that it doesn't spin, but keep the rest of your hand relaxed. If it keeps slipping, try a thinner pick or one with a textured grip."
+            },
+            {
+              "type": "info",
+              "title": "Small movements",
+              "text": "For single notes, the motion comes mostly from the wrist, not the elbow. Keep it small: the pick only needs to pass just through the string.\n\nResting the side of your hand lightly near the bridge gives it a reference point, so it can find the strings without looking."
+            },
+            {
+              "type": "choice",
+              "question": "How much of the pick should stick out past your thumb?",
+              "options": [
+                "Just the tip",
+                "About half the pick",
+                "As much as possible"
+              ],
+              "answer": 0,
+              "explanation": "A small tip gives you control. The more that sticks out, the more the pick flaps around."
+            },
+            {
+              "type": "choice",
+              "question": "For picking single notes, most of the movement comes from…",
+              "options": [
+                "Your wrist",
+                "Your shoulder",
+                "Squeezing the pick with your fingers"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "practice",
+              "title": "Pick the open strings",
+              "text": "Pick each open string four times with down picks, from the low E to the high E and back. One pick per click; keep the movement small and even.",
+              "seconds": 60,
+              "tool": "metronome",
+              "bpm": 70
+            }
+          ]
+        },
+        {
+          "id": "g2u0l2",
+          "title": "The minor pentatonic scale",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "What a scale is",
+              "text": "A scale is a set of notes that sound good together. The minor pentatonic has five notes (penta means five), and it's the scale behind countless rock, blues and pop solos.\n\nThe shape you'll learn starts at the 5th fret and gives you the A minor pentatonic: A, C, D, E and G."
+            },
+            {
+              "type": "info",
+              "title": "The shape",
+              "text": "Put your 1st finger at the 5th fret. Each string gets two notes:\n\n• Low E: frets 5 and 8\n• A, D and G: frets 5 and 7\n• B and high E: frets 5 and 8\n\nYour 1st finger plays every 5th-fret note, your 3rd finger the 7th fret and your 4th finger (the pinky) the 8th."
+            },
+            {
+              "type": "choice",
+              "question": "How many different notes does a pentatonic scale have?",
+              "options": [
+                "Five",
+                "Seven",
+                "Twelve"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "In the shape at the 5th fret, which finger plays the 8th fret?",
+              "options": [
+                "The pinky (4th finger)",
+                "The index (1st finger)",
+                "The middle (2nd finger)"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "info",
+              "title": "Reading the notes",
+              "text": "Note exercises show tab: six lines for the six strings, with the thin high E on top, as if you were looking down at the guitar on your lap. A number on a line is the fret to play on that string, and 0 means open.\n\nPlay the notes from left to right. The app listens and lights up the next one."
+            },
+            {
+              "type": "play_notes",
+              "title": "Up the scale",
+              "text": "From the lowest note to the highest, one at a time. Take it slowly: the app waits for each note.",
+              "notes": [
+                "6-5",
+                "6-8",
+                "5-5",
+                "5-7",
+                "4-5",
+                "4-7",
+                "3-5",
+                "3-7",
+                "2-5",
+                "2-8",
+                "1-5",
+                "1-8"
+              ]
+            },
+            {
+              "type": "play_notes",
+              "title": "And back down",
+              "text": "Now from the top note back down to the lowest.",
+              "notes": [
+                "1-8",
+                "1-5",
+                "2-8",
+                "2-5",
+                "3-7",
+                "3-5",
+                "4-7",
+                "4-5",
+                "5-7",
+                "5-5",
+                "6-8",
+                "6-5"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "g2u0l3",
+          "title": "Eighth-note strumming",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "Counting eighths",
+              "text": "So far you've strummed on the beat: 1, 2, 3, 4. Eighth notes split each beat in two: 1 and 2 and 3 and 4 and.\n\nStrum down on the numbers and up on the 'and's. Your hand keeps swinging down and up the whole time, like a pendulum, even when it doesn't hit the strings."
+            },
+            {
+              "type": "choice",
+              "question": "Counting eighth notes in a bar of four beats, how many strums is that?",
+              "options": [
+                "Eight",
+                "Four",
+                "Sixteen"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "On the 'and' between two beats, which way do you strum?",
+              "options": [
+                "Up",
+                "Down",
+                "It doesn't matter"
+              ],
+              "answer": 0,
+              "explanation": "Downs on the numbers and ups on the 'and's. Sticking to that makes harder rhythms much easier later."
+            },
+            {
+              "type": "practice",
+              "title": "Eighths with the metronome",
+              "text": "Strum a bar of down-up eighths on G, then a bar on C: down on each click, up in between. Keep your hand moving through the change; it's fine if the last up strum before a change catches open strings.",
+              "seconds": 90,
+              "tool": "metronome",
+              "bpm": 60
+            },
+            {
+              "type": "changes",
+              "chords": [
+                "G",
+                "C"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g2u1",
+      "grade": 2,
+      "title": "The F chord journey",
+      "description": "Three steps to the chord everyone finds hard: Fmaj7, a small F, then the full barre.",
+      "externalUrl": "https://www.justinguitar.com/classes/beginner-guitar-course-grade-two",
+      "lessons": [
+        {
+          "id": "g2u1l1",
+          "title": "Fmaj7",
+          "exercises": [
+            {
+              "type": "learn_chord",
+              "chord": "Fmaj7",
+              "text": "Fmaj7 is the friendly first step towards F. Your 3rd finger goes on the 3rd fret of the D string, your 2nd finger on the 2nd fret of the G string and your 1st finger on the 1st fret of the B string. The high E rings open, and the two thickest strings aren't played."
+            },
+            {
+              "type": "info",
+              "title": "From C",
+              "text": "Changing from C is easy: your 1st finger stays on the 1st fret of the B string, and the other two fingers each move over by one string."
+            },
+            {
+              "type": "chord_check",
+              "chord": "Fmaj7"
+            },
+            {
+              "type": "identify_chord",
+              "chord": "Fmaj7",
+              "options": [
+                "Fmaj7",
+                "Dm",
+                "C"
+              ]
+            },
+            {
+              "type": "changes",
+              "chords": [
+                "C",
+                "Fmaj7"
+              ]
+            },
+            {
+              "type": "changes",
+              "chords": [
+                "Am",
+                "Fmaj7"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "g2u1l2",
+          "title": "A small F",
+          "exercises": [
+            {
+              "type": "learn_chord",
+              "chord": "Fmini",
+              "text": "This F uses just four strings. Your 1st finger lies flat across the 1st fret of the B and high E strings (a small barre), your 2nd finger takes the 2nd fret of the G string and your 3rd finger the 3rd fret of the D string. Roll the 1st finger slightly onto its bony side so both strings sound."
+            },
+            {
+              "type": "info",
+              "title": "Making the small barre ring",
+              "text": "Play the chord one string at a time. If the high E is dead or buzzing, move your 1st finger closer to the fret and make sure the finger behind it isn't leaning on it. Pressing harder rarely helps; a better finger position does."
+            },
+            {
+              "type": "chord_check",
+              "chord": "Fmini"
+            },
+            {
+              "type": "find_diagram",
+              "chord": "Fmini",
+              "options": [
+                "Fmini",
+                "Fmaj7",
+                "Dm"
+              ]
+            },
+            {
+              "type": "changes",
+              "chords": [
+                "C",
+                "Fmini"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "g2u1l3",
+          "title": "The full F",
+          "exercises": [
+            {
+              "type": "learn_chord",
+              "chord": "F",
+              "text": "The full F is a barre chord: your 1st finger lies across all six strings at the 1st fret, and the E-chord shape sits in front of it. 3rd finger on the 3rd fret of the A string, 4th finger on the 3rd fret of the D string, 2nd finger on the 2nd fret of the G string.\n\nIt will buzz at first, for everyone. It gets better week by week, not minute by minute."
+            },
+            {
+              "type": "info",
+              "title": "Barre tips",
+              "text": "Keep the barre finger straight and close to the fret. Instead of squeezing with your thumb, let the weight of your arm pull the neck back gently. The barre only has to work on the strings the other fingers leave free."
+            },
+            {
+              "type": "choice",
+              "question": "In the full F chord, which strings does the barre finger have to make ring on its own?",
+              "options": [
+                "Low E, B and high E",
+                "All six",
+                "Only the low E"
+              ],
+              "answer": 0,
+              "explanation": "Your other fingers press the A, D and G strings, so the barre only matters on the other three."
+            },
+            {
+              "type": "chord_check",
+              "chord": "F"
+            },
+            {
+              "type": "practice",
+              "title": "Pinky workout",
+              "text": "The pinky works hardest in F. Put your 4th finger on the 3rd fret of the D string, lift it and put it back, twenty times. Then do the same inside the whole chord shape. Shake your hand out if it aches.",
+              "seconds": 60
+            },
+            {
+              "type": "changes",
+              "chords": [
+                "C",
+                "F"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g2u2",
+      "grade": 2,
+      "title": "Picking and soloing",
+      "description": "Alternate picking, the G to Cadd9 change and your first made-up solos.",
+      "externalUrl": "https://www.justinguitar.com/classes/beginner-guitar-course-grade-two",
+      "lessons": [
+        {
+          "id": "g2u2l1",
+          "title": "Alternate picking",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "Down, up, down, up",
+              "text": "Alternate picking means picking down and up in strict turns, even on single notes. It's twice as efficient as picking only downwards, and it keeps your timing even.\n\nThe rule: never pick the same direction twice in a row, even when you move to another string."
+            },
+            {
+              "type": "choice",
+              "question": "With alternate picking, what comes after a down pick?",
+              "options": [
+                "An up pick",
+                "Another down pick",
+                "A strum"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "play_notes",
+              "title": "The scale in threes",
+              "text": "A pattern through the scale: notes 1 2 3, then 2 3 4, then 3 4 5, then 4 5 6. Use strict down-up picking all the way.",
+              "notes": [
+                "6-5",
+                "6-8",
+                "5-5",
+                "6-8",
+                "5-5",
+                "5-7",
+                "5-5",
+                "5-7",
+                "4-5",
+                "5-7",
+                "4-5",
+                "4-7"
+              ]
+            },
+            {
+              "type": "practice",
+              "title": "Even picking",
+              "text": "Pick the 5th fret of the high E string with down-up eighth notes, two per click. When every note sounds the same, do it on the B string, then move between the two.",
+              "seconds": 60,
+              "tool": "metronome",
+              "bpm": 70
+            }
+          ]
+        },
+        {
+          "id": "g2u2l2",
+          "title": "G and Cadd9",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "Another way to play G",
+              "text": "There's a G fingering that makes some changes easier: 2nd finger on the 3rd fret of the low E, 1st finger on the 2nd fret of the A string, and your 3rd and 4th fingers on the 3rd fret of the B and high E strings. The extra note on the B string gives it a fuller sound."
+            },
+            {
+              "type": "learn_chord",
+              "chord": "Cadd9",
+              "text": "Cadd9 shares those two fingers on the B and high E strings. Leave your 3rd and 4th fingers where they are, and move the other two over by one string: 2nd finger to the 3rd fret of the A string, 1st finger to the 2nd fret of the D string. Don't play the low E."
+            },
+            {
+              "type": "chord_check",
+              "chord": "Cadd9"
+            },
+            {
+              "type": "identify_chord",
+              "chord": "Cadd9",
+              "options": [
+                "Cadd9",
+                "C",
+                "G"
+              ]
+            },
+            {
+              "type": "changes",
+              "chords": [
+                "G",
+                "Cadd9"
+              ]
+            },
+            {
+              "type": "strum_along",
+              "title": "G, Cadd9, Em, D",
+              "text": "One strum per click. With the G fingering above, half your hand stays still between G and Cadd9.",
+              "chords": [
+                "G",
+                "Cadd9",
+                "Em",
+                "D"
+              ],
+              "bpm": 72,
+              "loops": 2
+            }
+          ]
+        },
+        {
+          "id": "g2u2l3",
+          "title": "Make up a solo",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "Improvising",
+              "text": "Improvising just means making up a melody on the spot. Over something in A minor, almost every note of the pentatonic shape sounds fine, so you can't really go wrong.\n\nStart tiny: pick three notes and play them in different orders and rhythms. Leave gaps. A solo that breathes sounds better than a stream of notes."
+            },
+            {
+              "type": "info",
+              "title": "Landing on A",
+              "text": "Phrases sound finished when they end on A, the root. In the shape at the 5th fret, the A notes are on the 5th fret of the low E, the 7th fret of the D string and the 5th fret of the high E."
+            },
+            {
+              "type": "choice",
+              "question": "A phrase sounds most finished when it ends on…",
+              "options": [
+                "The root note (A)",
+                "Any note on the low E string",
+                "The highest note you can reach"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "Which is good advice for a first solo?",
+              "options": [
+                "Use a few notes and leave gaps",
+                "Play as many notes as fast as you can",
+                "Avoid the root note"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "practice",
+              "title": "Your first solo",
+              "text": "Put on an A minor backing track (search for one online), or hum a slow beat, and make up phrases using only the top two strings of the shape. End each phrase on A.",
+              "seconds": 120
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g2u3",
+      "grade": 2,
+      "title": "Sus chords and fingerstyle",
+      "description": "Suspended chords, playing with your fingers and writing a song of your own.",
+      "externalUrl": "https://www.justinguitar.com/classes/beginner-guitar-course-grade-two",
+      "lessons": [
+        {
+          "id": "g2u3l1",
+          "title": "Sus chords",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "Suspended",
+              "text": "A sus chord swaps the middle note of a chord (its 3rd) for the note just below (sus2) or just above (sus4). It sounds open and unfinished, which makes it great for adding movement while you hold a chord.\n\nAsus2, Asus4, Dsus2 and Dsus4 are each one finger away from A or D."
+            },
+            {
+              "type": "learn_chord",
+              "chord": "Asus2",
+              "text": "From A, lift the finger off the B string so it rings open."
+            },
+            {
+              "type": "learn_chord",
+              "chord": "Asus4",
+              "text": "From A, move the finger on the B string up one fret, to the 3rd fret."
+            },
+            {
+              "type": "learn_chord",
+              "chord": "Dsus2",
+              "text": "From D, lift the finger off the high E string so it rings open."
+            },
+            {
+              "type": "learn_chord",
+              "chord": "Dsus4",
+              "text": "From D, put your 4th finger on the 3rd fret of the high E string (lift the 2nd finger off)."
+            },
+            {
+              "type": "choice",
+              "question": "Which chord is an A with the B string left open?",
+              "options": [
+                "Asus2",
+                "Asus4",
+                "A5"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "identify_chord",
+              "chord": "Dsus4",
+              "options": [
+                "Dsus4",
+                "Dsus2",
+                "D"
+              ]
+            },
+            {
+              "type": "strum_along",
+              "title": "Decorating D",
+              "text": "A bar of each, one strum per click. Notice how the sus chords lean back towards D.",
+              "chords": [
+                "D",
+                "Dsus4",
+                "D",
+                "Dsus2"
+              ],
+              "bpm": 70,
+              "loops": 3
+            }
+          ]
+        },
+        {
+          "id": "g2u3l2",
+          "title": "Fingerstyle first steps",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "Thumb and fingers",
+              "text": "In fingerstyle playing, the thumb plays the three bass strings and the index, middle and ring fingers play the G, B and high E strings, one finger per string.\n\nLet the fingers hover over their strings. Each one plucks by curling up towards the palm, moving from the knuckle."
+            },
+            {
+              "type": "choice",
+              "question": "In basic fingerstyle, which strings does the thumb play?",
+              "options": [
+                "The three bass strings",
+                "Only the high E",
+                "All six"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "With one finger per string, which finger plays the B string?",
+              "options": [
+                "The middle finger",
+                "The index finger",
+                "The thumb"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "play_notes",
+              "title": "A pattern on Em and C",
+              "text": "Hold Em: thumb on the low E, then index, middle, ring, middle, index on the top three strings. Then the same on C, with the thumb on the A string. If the app misses a note while others are still ringing, tap the button and keep going.",
+              "notes": [
+                "6-0",
+                "3-0",
+                "2-0",
+                "1-0",
+                "2-0",
+                "3-0",
+                "5-3",
+                "3-0",
+                "2-1",
+                "1-0",
+                "2-1",
+                "3-0"
+              ]
+            },
+            {
+              "type": "practice",
+              "title": "Fingerpick a progression",
+              "text": "Use the same pattern on Em, C, G and D: twice per chord. On D, your thumb plays the D string. Let every note ring.",
+              "seconds": 120
+            }
+          ]
+        },
+        {
+          "id": "g2u3l3",
+          "title": "Write a song",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "You already know enough",
+              "text": "With a handful of chords and a strumming pattern, you can write songs. A simple recipe: pick four chords that sound good together, say G, Em, C and D, and loop them. Hum over the loop until a melody sticks, and record it on your phone so it isn't lost."
+            },
+            {
+              "type": "info",
+              "title": "Verse and chorus",
+              "text": "Most songs switch between verses (the story, often quieter) and a chorus (the catchy part that comes back with the same words). Give them different chords or a different strumming pattern so they feel different."
+            },
+            {
+              "type": "choice",
+              "question": "Which part of a song usually comes back with the same words each time?",
+              "options": [
+                "The chorus",
+                "The verse",
+                "The intro"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "Which is a good songwriting habit?",
+              "options": [
+                "Recording rough ideas as soon as you have them",
+                "Waiting until you know every chord",
+                "Only writing when you feel inspired"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "practice",
+              "title": "Your four-chord loop",
+              "text": "Choose four chords you know, loop them, and hum a melody over them. Don't judge it yet; just make something.",
+              "seconds": 120
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g2u4",
+      "grade": 2,
+      "title": "Power chords",
+      "description": "Two-note rock chords, shapes that move anywhere, and palm muting.",
+      "externalUrl": "https://www.justinguitar.com/classes/beginner-guitar-course-grade-two",
+      "lessons": [
+        {
+          "id": "g2u4l1",
+          "title": "E5 and A5",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "What's a power chord?",
+              "text": "A power chord uses just two different notes: the root and the note a fifth above it. With no 3rd it's neither major nor minor, and it sounds great loud or distorted.\n\nPower chords are written with a 5: E5, A5, G5."
+            },
+            {
+              "type": "learn_chord",
+              "chord": "E5",
+              "text": "Play the open low E string and the 2nd fret of the A string with your 1st finger. Only those two strings."
+            },
+            {
+              "type": "learn_chord",
+              "chord": "A5",
+              "text": "Play the open A string and the 2nd fret of the D string. Leave the other strings out."
+            },
+            {
+              "type": "choice",
+              "question": "Why does a power chord fit both major and minor songs?",
+              "options": [
+                "It leaves out the 3rd, the note that makes a chord major or minor",
+                "It has more notes than other chords",
+                "It's always played louder"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "strum_along",
+              "title": "E5 and A5",
+              "text": "One strum per click, only on the strings in each chord.",
+              "chords": [
+                "E5",
+                "A5"
+              ],
+              "bpm": 80,
+              "loops": 4
+            }
+          ]
+        },
+        {
+          "id": "g2u4l2",
+          "title": "Moveable power chords",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "One shape, any chord",
+              "text": "Put your 1st finger on the low E string, and your 3rd and 4th fingers two frets higher on the A and D strings. That's a power chord, named after its lowest note: at the 3rd fret it's G5.\n\nMove the same shape over by one string and its root is on the A string: at the 3rd fret, that's C5."
+            },
+            {
+              "type": "learn_chord",
+              "chord": "G5",
+              "text": "1st finger on the 3rd fret of the low E, 3rd finger on the 5th fret of the A string, 4th finger on the 5th fret of the D string. Only those three strings."
+            },
+            {
+              "type": "learn_chord",
+              "chord": "C5",
+              "text": "The same shape one string over: 1st finger on the 3rd fret of the A string, 3rd and 4th fingers on the 5th fret of the D and G strings. Don't play the low E."
+            },
+            {
+              "type": "learn_chord",
+              "chord": "D5",
+              "text": "An open version: the open D string, your 1st finger on the 2nd fret of the G string and your 2nd finger on the 3rd fret of the B string. Leave the rest out."
+            },
+            {
+              "type": "identify_chord",
+              "chord": "G5",
+              "options": [
+                "G5",
+                "C5",
+                "E5"
+              ]
+            },
+            {
+              "type": "changes",
+              "chords": [
+                "G5",
+                "C5"
+              ]
+            },
+            {
+              "type": "strum_along",
+              "title": "A power-chord riff",
+              "text": "One strum per click. Keep the shape locked as it moves.",
+              "chords": [
+                "G5",
+                "C5",
+                "D5",
+                "C5"
+              ],
+              "bpm": 76,
+              "loops": 2
+            }
+          ]
+        },
+        {
+          "id": "g2u4l3",
+          "title": "Palm muting",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "A chunky sound",
+              "text": "Palm muting means resting the edge of your strumming hand on the strings right where they leave the bridge. The strings still sound, but short and chunky instead of ringing out.\n\nToo far towards the neck and the notes die completely; too far back and nothing changes. Slide your hand until you hear a muted thud that still has a clear pitch."
+            },
+            {
+              "type": "choice",
+              "question": "Where does your hand rest for palm muting?",
+              "options": [
+                "On the strings, right next to the bridge",
+                "Over the sound hole",
+                "On the frets"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "practice",
+              "title": "Muted eighths",
+              "text": "Play E5 with palm-muted down strums, two per click. Every fourth bar, lift your hand and let it ring, then go back to muting.",
+              "seconds": 90,
+              "tool": "metronome",
+              "bpm": 80
+            },
+            {
+              "type": "strum_along",
+              "title": "Palm-muted power chords",
+              "text": "Keep your hand on the strings by the bridge: one muted strum per click.",
+              "chords": [
+                "E5",
+                "G5",
+                "A5",
+                "C5"
+              ],
+              "bpm": 80,
+              "loops": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g2u5",
+      "grade": 2,
+      "title": "Blues in A",
+      "description": "Seventh chords, the 12-bar blues and a shuffle feel.",
+      "externalUrl": "https://www.justinguitar.com/classes/beginner-guitar-course-grade-two",
+      "lessons": [
+        {
+          "id": "g2u5l1",
+          "title": "Seventh chords",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "Bluesy chords",
+              "text": "Seventh chords like A7, D7 and E7 add one more note to a major chord. That note gives them a bluesy, slightly restless sound. In a blues, nearly every chord is a 7th."
+            },
+            {
+              "type": "learn_chord",
+              "chord": "A7",
+              "text": "From A, lift the finger off the G string so it rings open: 2nd finger on the 2nd fret of the D string, 3rd finger on the 2nd fret of the B string."
+            },
+            {
+              "type": "learn_chord",
+              "chord": "D7",
+              "text": "A small triangle: 2nd finger on the 2nd fret of the G string, 1st finger on the 1st fret of the B string, 3rd finger on the 2nd fret of the high E. Play from the D string down."
+            },
+            {
+              "type": "learn_chord",
+              "chord": "E7",
+              "text": "From E, lift the finger off the D string so it rings open."
+            },
+            {
+              "type": "chord_check",
+              "chord": "A7"
+            },
+            {
+              "type": "identify_chord",
+              "chord": "D7",
+              "options": [
+                "D7",
+                "D",
+                "Dm"
+              ]
+            },
+            {
+              "type": "find_diagram",
+              "chord": "E7",
+              "options": [
+                "E7",
+                "E",
+                "Em"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "g2u5l2",
+          "title": "The 12-bar blues",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "Twelve bars",
+              "text": "The 12-bar blues is the backbone of blues and early rock and roll. In A it goes:\n\nA7  A7  A7  A7\nD7  D7  A7  A7\nE7  D7  A7  E7\n\nEach chord is one bar of four beats. The E7 at the end (the turnaround) pulls you back to the start."
+            },
+            {
+              "type": "choice",
+              "question": "In a 12-bar blues in A, which chord is in bars 5 and 6?",
+              "options": [
+                "D7",
+                "E7",
+                "A7"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "What does the E7 in the last bar do?",
+              "options": [
+                "Leads back to the start",
+                "Ends the song",
+                "Changes the key"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "changes",
+              "chords": [
+                "A7",
+                "D7"
+              ]
+            },
+            {
+              "type": "strum_along",
+              "title": "12-bar blues in A",
+              "text": "The whole 12 bars, twice, one strum per beat. Watch the chart: the chord changes at bars 5, 7, 9, 10, 11 and 12.",
+              "chords": [
+                "A7",
+                "A7",
+                "A7",
+                "A7",
+                "D7",
+                "D7",
+                "A7",
+                "A7",
+                "E7",
+                "D7",
+                "A7",
+                "E7"
+              ],
+              "bpm": 80,
+              "loops": 2
+            }
+          ]
+        },
+        {
+          "id": "g2u5l3",
+          "title": "Shuffle feel",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "Long, short",
+              "text": "A shuffle splits each beat into a long part and a short part: daa-da, daa-da. Strum down on the long part (on the click) and up on the short part, just before the next click.\n\nThat lopsided feel is what makes blues swing."
+            },
+            {
+              "type": "choice",
+              "question": "In a shuffle, how is each beat split?",
+              "options": [
+                "Long, then short",
+                "Two equal halves",
+                "Short, then long"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "practice",
+              "title": "Shuffle on A7",
+              "text": "Strum A7 with a shuffle: a long down strum on each click and a short up strum just before the next. When it feels natural, play through the 12-bar with it.",
+              "seconds": 120,
+              "tool": "metronome",
+              "bpm": 70
+            },
+            {
+              "type": "play_notes",
+              "title": "A blues lick",
+              "text": "A short run down the pentatonic shape, from the top. Try it over the last two bars of a 12-bar in A.",
+              "notes": [
+                "1-5",
+                "1-8",
+                "2-8",
+                "2-5",
+                "3-7",
+                "3-5",
+                "4-7"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g2u6",
+      "grade": 2,
+      "title": "Grade 2 review",
+      "description": "Bring it all together, then take the Grade 2 exam.",
+      "externalUrl": "https://www.justinguitar.com/classes/beginner-guitar-course-grade-two",
+      "lessons": [
+        {
+          "id": "g2u6l1",
+          "title": "Chord review",
+          "exercises": [
+            {
+              "type": "identify_chord",
+              "chord": "F",
+              "options": [
+                "F",
+                "Fmaj7",
+                "Fmini"
+              ]
+            },
+            {
+              "type": "identify_chord",
+              "chord": "Asus4",
+              "options": [
+                "Asus4",
+                "Asus2",
+                "A"
+              ]
+            },
+            {
+              "type": "find_diagram",
+              "chord": "Dsus2",
+              "options": [
+                "Dsus2",
+                "Dsus4",
+                "D"
+              ]
+            },
+            {
+              "type": "find_diagram",
+              "chord": "Cadd9",
+              "options": [
+                "Cadd9",
+                "C",
+                "G"
+              ]
+            },
+            {
+              "type": "identify_chord",
+              "chord": "A7",
+              "options": [
+                "A7",
+                "A",
+                "Am"
+              ]
+            },
+            {
+              "type": "find_diagram",
+              "chord": "G5",
+              "options": [
+                "G5",
+                "C5",
+                "D5"
+              ]
+            },
+            {
+              "type": "changes",
+              "chords": [
+                "Fmini",
+                "G"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "g2u6l2",
+          "title": "Skills review",
+          "exercises": [
+            {
+              "type": "choice",
+              "question": "Which notes make up the A minor pentatonic?",
+              "options": [
+                "A C D E G",
+                "A B C D E",
+                "A C# E"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "Strumming eighth notes, which way do you strum on the beat?",
+              "options": [
+                "Down",
+                "Up",
+                "Either way"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "What turns a D chord into Dsus4?",
+              "options": [
+                "Adding the 3rd fret on the high E string",
+                "Lifting the finger off the high E",
+                "Adding the 1st fret on the B string"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "What does palm muting change?",
+              "options": [
+                "Notes sound short and chunky",
+                "The chord gets louder",
+                "The strings go out of tune"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "play_notes",
+              "title": "Pentatonic up and down",
+              "text": "The whole scale shape, up and back down without stopping.",
+              "notes": [
+                "6-5",
+                "6-8",
+                "5-5",
+                "5-7",
+                "4-5",
+                "4-7",
+                "3-5",
+                "3-7",
+                "2-5",
+                "2-8",
+                "1-5",
+                "1-8",
+                "1-5",
+                "2-8",
+                "2-5",
+                "3-7",
+                "3-5",
+                "4-7",
+                "4-5",
+                "5-7",
+                "5-5",
+                "6-8",
+                "6-5"
+              ]
+            },
+            {
+              "type": "strum_along",
+              "title": "Blues to finish",
+              "text": "One more 12-bar in A.",
+              "chords": [
+                "A7",
+                "A7",
+                "A7",
+                "A7",
+                "D7",
+                "D7",
+                "A7",
+                "A7",
+                "E7",
+                "D7",
+                "A7",
+                "E7"
+              ],
+              "bpm": 84,
+              "loops": 1
+            }
+          ]
+        },
+        {
+          "id": "g2u6l3",
+          "title": "Grade 2 exam",
+          "exercises": [
+            {
+              "type": "info",
+              "title": "The Grade 2 exam",
+              "text": "Ten questions on everything in Grade 2. Pass with 2 mistakes or fewer to finish the grade. If it doesn't go your way, your XP still counts and you can try again any time."
+            },
+            {
+              "type": "identify_chord",
+              "chord": "Fmaj7",
+              "options": [
+                "Fmaj7",
+                "Dm",
+                "F"
+              ]
+            },
+            {
+              "type": "find_diagram",
+              "chord": "F",
+              "options": [
+                "F",
+                "Fmini",
+                "Fmaj7"
+              ]
+            },
+            {
+              "type": "identify_chord",
+              "chord": "Dsus2",
+              "options": [
+                "Dsus2",
+                "Dsus4",
+                "D"
+              ]
+            },
+            {
+              "type": "find_diagram",
+              "chord": "Asus2",
+              "options": [
+                "Asus2",
+                "Asus4",
+                "A"
+              ]
+            },
+            {
+              "type": "identify_chord",
+              "chord": "E5",
+              "options": [
+                "E5",
+                "A5",
+                "Em"
+              ]
+            },
+            {
+              "type": "find_diagram",
+              "chord": "D7",
+              "options": [
+                "D7",
+                "D",
+                "A7"
+              ]
+            },
+            {
+              "type": "choice",
+              "question": "In tab, which line is the high E string?",
+              "options": [
+                "The top line",
+                "The bottom line",
+                "The middle line"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "In a 12-bar blues in A, which chord comes in bar 9?",
+              "options": [
+                "E7",
+                "D7",
+                "A7"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "What is a power chord made of?",
+              "options": [
+                "The root and the fifth",
+                "The root and the third",
+                "Three different notes"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "choice",
+              "question": "With alternate picking, how do you pick two notes in a row?",
+              "options": [
+                "Down, then up",
+                "Down, then down",
+                "Up, then up"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "chord_check",
+              "chord": "Cadd9"
+            }
+          ],
+          "exam": true
+        }
+      ]
+    }
+  ]
+}

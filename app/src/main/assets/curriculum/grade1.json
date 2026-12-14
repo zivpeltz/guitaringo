@@ -391,6 +391,7 @@
         {
           "id": "g1u7l3",
           "title": "Grade 1 check",
+          "exam": true,
           "exercises": [
             { "type": "info", "title": "Are you ready to move on?",
               "text": "A good target before Grade 2: play all eight chords (A, D, E, Am, Em, Dm, C, G) from memory in any order, and get around 30 clean changes per minute between any two of them. Use the changes drills to see where you are." },
