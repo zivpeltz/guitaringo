@@ -10,31 +10,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.zivpeltz.guitaringo.ui.theme.GuitaringoTheme
 
-// Placeholders for Phase 1. Each gets replaced by a real screen in later phases (see PLAN.md).
-
-@Composable
-fun TunerScreen() = Placeholder("🎤", "Tuner", "Mic-based tuner. Coming in Phase 4.")
+// Placeholder until Phase 4 (see PLAN.md).
 
 @Composable
-fun StatsScreen() = Placeholder("🔥", "Stats", "Streaks, XP and personal bests. Coming in Phase 3.")
-
-@Composable
-private fun Placeholder(emoji: String, title: String, body: String) {
+fun TunerScreen() {
     Column(
         modifier = Modifier.fillMaxSize().padding(32.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(emoji, style = MaterialTheme.typography.displayLarge)
-        Text(title, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
-        Text(body, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+        Text("🎤", style = MaterialTheme.typography.displayLarge)
+        Text("Tuner", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+        Text("Mic-based tuner. Coming in Phase 4.", style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
     }
 }
-
-@Preview(showBackground = true)
-@Composable
-private fun TunerPreview() = GuitaringoTheme { TunerScreen() }

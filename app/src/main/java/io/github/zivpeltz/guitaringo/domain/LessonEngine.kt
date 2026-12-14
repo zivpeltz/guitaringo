@@ -45,8 +45,26 @@ class LessonEngine(private val exercises: List<Exercise>) {
     fun xp(): Int = XpRules.lessonXp(exercises, missed)
 }
 
+data class Level(val level: Int, val xpIntoLevel: Int, val xpForNext: Int)
+
 object XpRules {
     const val LESSON_COMPLETE = 10
+    const val FREE_PRACTICE_MAX_XP = 60
+
+    /** Free practice: 1 XP per full minute, capped per session. */
+    fun freePracticeXp(seconds: Int): Int = (seconds / 60).coerceIn(0, FREE_PRACTICE_MAX_XP)
+
+    /** Level 1 starts at 0 XP; each level needs 100 XP more than the one before (100, 200, 300…). */
+    fun level(totalXp: Int): Level {
+        var level = 1
+        var floor = 0
+        while (totalXp >= floor + 100 * level) {
+            floor += 100 * level
+            level++
+        }
+        return Level(level, totalXp - floor, 100 * level)
+    }
+
     const val FIRST_TRY_CORRECT = 2
     const val PRACTICE_DONE = 5
     const val PERFECT_BONUS = 5

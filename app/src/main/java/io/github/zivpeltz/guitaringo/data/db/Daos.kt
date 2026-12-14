@@ -15,6 +15,21 @@ interface ProgressDao {
     @Upsert
     suspend fun upsertUnit(unit: UnitProgress)
 
+    @Query("SELECT * FROM unit_progress WHERE unitId = :unitId")
+    suspend fun getUnit(unitId: String): UnitProgress?
+
+    @Query("SELECT * FROM daily_activity")
+    suspend fun allDays(): List<DailyActivity>
+
+    @Query("SELECT * FROM lesson_completion")
+    suspend fun allCompletions(): List<LessonCompletion>
+
+    @Query("SELECT MAX(bestPerMinute) FROM change_record")
+    suspend fun bestChangesOverall(): Int?
+
+    @Query("SELECT id FROM achievement")
+    suspend fun achievementIds(): List<String>
+
     @Insert
     suspend fun insertResults(results: List<ExerciseResult>)
 

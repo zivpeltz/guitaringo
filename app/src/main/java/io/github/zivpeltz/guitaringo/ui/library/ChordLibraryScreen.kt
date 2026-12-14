@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,7 +13,11 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
@@ -35,7 +40,7 @@ import io.github.zivpeltz.guitaringo.ui.components.ChordDiagram
 
 /** Every chord in the app, grouped by grade. Tap one for a bigger view. */
 @Composable
-fun ChordLibraryScreen() {
+fun ChordLibraryScreen(onBack: () -> Unit) {
     val container = appContainer()
     var chords by remember { mutableStateOf<List<Chord>?>(null) }
     var open by remember { mutableStateOf<Chord?>(null) }
@@ -52,7 +57,10 @@ fun ChordLibraryScreen() {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Text("Chord library", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+                Text("Chord library", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            }
         }
         list.groupBy { it.grade }.toSortedMap().forEach { (grade, gradeChords) ->
             item(span = { GridItemSpan(maxLineSpan) }) {

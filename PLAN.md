@@ -150,12 +150,20 @@ best). Lesson engine re-queues misses, finish screen shows XP. Path tab lists un
 checkmarks; Chords tab is a chord library. Unit tests validate all lesson JSON and check
 every fingering's notes. Nothing is locked yet (Phase 3).
 
-**Phase 3 — Gamification**: XP, daily goal, streak + freezes, skill path UI with locks/crowns,
-mastery decay, achievements, stats screen, reminder notifications. *After this phase the app
-is already usable daily (with manual "I did it" confirmations).*
+**Phase 3 — Gamification** ✅: daily goal (minutes) + streak with freezes (replayed from
+history, no stored state), XP levels, Today card on the Path, units/lessons unlock in order (or
+unlock a unit by hand), crowns per unit, "getting rusty" review prompt after 10 days, mixed
+review (spaced repetition weighted by staleness), practice timer for free practice, changes drill
+for any chord pair, Progress tab (streak, level, 7-day chart, records, achievements), Settings,
+first-launch welcome screen with disclaimer, daily reminder notification (AlarmManager, rescheduled
+on boot). Verified on the emulator, including the reminder firing.
 
 **Phase 4 — Audio I: tuner + pitch**: mic permission flow, `MicRecorder`, YIN detector, tuner
 screen. Validate with real guitar.
+Fixes found while checking Phase 3: Continue button text is cut off on the Today card;
+achievements earned before an upgrade only unlock after the next lesson (check at startup);
+finish screen says "Lesson complete!" for reviews and drills; skipping a changes drill still
+gives practice XP; changes picker text is bigger than the other cards; "Saved 1 minutes".
 
 **Phase 5 — Audio II: chord check**: FFT/chromagram/template matcher, chord-check exercise,
 calibration screen (noise floor), threshold tuning with my own recordings (save debug WAVs).
@@ -187,14 +195,17 @@ translations.
   platforms itself. `local.properties` (gitignored) points to it.
 - APK output: `app/build/outputs/apk/debug/app-debug.apk`.
 - Tests: `./gradlew testDebugUnitTest` (lesson engine, curriculum JSON validation, chord notes).
-- Emulator: the existing AVD `Neviim_Test` points at a missing android-34 image; a scratch AVD
-  on android-36.1 crashed (exit 139) headless. Test on the phone instead.
+- Emulator: the existing AVD `Neviim_Test` points at a missing android-34 image. What works: an
+  AVD on `system-images/android-36.1/google_apis_playstore/x86_64` started headless with
+  `-no-window -no-audio -gpu swangle_indirect -feature -BluetoothEmulation,-Uwb -wipe-data`
+  (the default gpu mode segfaults). `~/.android/adbkey.pub` must exist (`adb pubkey ~/.android/adbkey`)
+  or the Play Store image stays "unauthorized". Drive it with `adb shell uiautomator dump` + `input tap`.
 - Phone with USB debugging enabled (`adb devices` shows it).
 
 ## 9. Progress checklist
 - [x] Phase 1 — Skeleton (2026-12-10: theme, 4-tab nav, Room DB, DataStore settings, launcher icon)
 - [x] Phase 2 — Curriculum data + basic exercises (2026-12-11; not yet tested on a device)
-- [ ] Phase 3 — Gamification (usable MVP)
+- [x] Phase 3 — Gamification (usable MVP) (2026-12-14, verified on emulator)
 - [ ] Phase 4 — Tuner / pitch detection
 - [ ] Phase 5 — Chord check
 - [ ] Phase 6 — Rhythm / changes / songs

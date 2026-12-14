@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
@@ -15,15 +16,23 @@ data class Settings(
     val dailyGoalMinutes: Int = 10,
     /** Show optional links to free external video lessons. */
     val showExternalLessonLinks: Boolean = true,
-    /** Whether the user has seen the first-launch disclaimer. */
+    /** Whether the user has been through the welcome screen (which shows the disclaimer). */
     val disclaimerSeen: Boolean = false,
-)
+    val reminderEnabled: Boolean = false,
+    val reminderHour: Int = 19,
+    val reminderMinute: Int = 0,
+) {
+    val goalSeconds: Int get() = dailyGoalMinutes * 60
+}
 
 class SettingsRepository(private val context: Context) {
     private object Keys {
         val dailyGoal = intPreferencesKey("daily_goal_minutes")
         val externalLinks = booleanPreferencesKey("show_external_lesson_links")
         val disclaimerSeen = booleanPreferencesKey("disclaimer_seen")
+        val reminderEnabled = booleanPreferencesKey("reminder_enabled")
+        val reminderHour = intPreferencesKey("reminder_hour")
+        val reminderMinute = intPreferencesKey("reminder_minute")
     }
 
     val settings: Flow<Settings> = context.dataStore.data.map { p ->
@@ -31,8 +40,13 @@ class SettingsRepository(private val context: Context) {
             dailyGoalMinutes = p[Keys.dailyGoal] ?: 10,
             showExternalLessonLinks = p[Keys.externalLinks] ?: true,
             disclaimerSeen = p[Keys.disclaimerSeen] ?: false,
+            reminderEnabled = p[Keys.reminderEnabled] ?: false,
+            reminderHour = p[Keys.reminderHour] ?: 19,
+            reminderMinute = p[Keys.reminderMinute] ?: 0,
         )
     }
+
+    suspend fun current(): Settings = settings.first()
 
     suspend fun setDailyGoal(minutes: Int) =
         context.dataStore.edit { it[Keys.dailyGoal] = minutes }
@@ -42,4 +56,11 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun markDisclaimerSeen() =
         context.dataStore.edit { it[Keys.disclaimerSeen] = true }
+
+    suspend fun setReminder(enabled: Boolean, hour: Int, minute: Int) =
+        context.dataStore.edit {
+            it[Keys.reminderEnabled] = enabled
+            it[Keys.reminderHour] = hour
+            it[Keys.reminderMinute] = minute
+        }
 }

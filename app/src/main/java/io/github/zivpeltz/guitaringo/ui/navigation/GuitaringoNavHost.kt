@@ -1,9 +1,10 @@
 package io.github.zivpeltz.guitaringo.ui.navigation
 
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.LibraryMusic
+import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material3.Icon
@@ -15,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -25,39 +27,53 @@ import androidx.navigation.toRoute
 import io.github.zivpeltz.guitaringo.ui.lesson.LessonScreen
 import io.github.zivpeltz.guitaringo.ui.library.ChordLibraryScreen
 import io.github.zivpeltz.guitaringo.ui.path.PathScreen
-import io.github.zivpeltz.guitaringo.ui.screens.StatsScreen
+import io.github.zivpeltz.guitaringo.ui.practice.PracticeScreen
+import io.github.zivpeltz.guitaringo.ui.practice.PracticeTimerScreen
+import io.github.zivpeltz.guitaringo.ui.progress.ProgressScreen
 import io.github.zivpeltz.guitaringo.ui.screens.TunerScreen
+import io.github.zivpeltz.guitaringo.ui.settings.SettingsScreen
 import kotlinx.serialization.Serializable
+import kotlin.reflect.KClass
 
 @Serializable object PathRoute
 @Serializable object PracticeRoute
 @Serializable object TunerRoute
-@Serializable object StatsRoute
+@Serializable object ProgressRoute
 @Serializable data class LessonRoute(val lessonId: String)
+@Serializable object PracticeTimerRoute
+@Serializable object ChordLibraryRoute
+@Serializable object SettingsRoute
 
-private data class Tab(val route: Any, val label: String, val icon: ImageVector)
+/** A bottom tab, and the sub-screens that keep it highlighted. */
+private class Tab(val route: Any, val label: String, val icon: ImageVector, val children: List<KClass<*>> = emptyList()) {
+    fun isSelected(d: NavDestination?) = d != null && (d.hasRoute(route::class) || children.any { d.hasRoute(it) })
+}
 
 private val tabs = listOf(
     Tab(PathRoute, "Path", Icons.Filled.Route),
-    Tab(PracticeRoute, "Chords", Icons.Filled.LibraryMusic),
+    Tab(PracticeRoute, "Practice", Icons.Filled.FitnessCenter, listOf(ChordLibraryRoute::class)),
     Tab(TunerRoute, "Tuner", Icons.Filled.GraphicEq),
-    Tab(StatsRoute, "Stats", Icons.Filled.BarChart),
+    Tab(ProgressRoute, "Progress", Icons.Filled.BarChart, listOf(SettingsRoute::class)),
 )
+
+/** Screens where you're focused on playing: no bottom bar. */
+private val fullScreen = listOf(LessonRoute::class, PracticeTimerRoute::class)
 
 @Composable
 fun GuitaringoNavHost() {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
+    val openLesson: (String) -> Unit = { navController.navigate(LessonRoute(it)) }
+    val openTimer: () -> Unit = { navController.navigate(PracticeTimerRoute) }
 
     Scaffold(
         bottomBar = {
-            // Lessons are full screen, like a focused practice session.
-            if (destination?.hasRoute(LessonRoute::class) == true) return@Scaffold
+            if (fullScreen.any { destination?.hasRoute(it) == true }) return@Scaffold
             NavigationBar {
                 tabs.forEach { tab ->
                     NavigationBarItem(
-                        selected = destination?.hasRoute(tab.route::class) == true,
+                        selected = tab.isSelected(destination),
                         onClick = {
                             navController.navigate(tab.route) {
                                 popUpTo(navController.graph.findStartDestination().id) {
@@ -77,15 +93,25 @@ fun GuitaringoNavHost() {
         NavHost(
             navController = navController,
             startDestination = PathRoute,
-            modifier = Modifier.padding(padding),
+            // consumeWindowInsets so screens using imePadding don't count the navigation bar twice.
+            modifier = Modifier.padding(padding).consumeWindowInsets(padding),
         ) {
-            composable<PathRoute> { PathScreen(onOpenLesson = { navController.navigate(LessonRoute(it)) }) }
-            composable<PracticeRoute> { ChordLibraryScreen() }
+            composable<PathRoute> { PathScreen(onOpenLesson = openLesson, onOpenTimer = openTimer) }
+            composable<PracticeRoute> {
+                PracticeScreen(
+                    onOpenLesson = openLesson,
+                    onOpenTimer = openTimer,
+                    onOpenLibrary = { navController.navigate(ChordLibraryRoute) },
+                )
+            }
+            composable<TunerRoute> { TunerScreen() }
+            composable<ProgressRoute> { ProgressScreen(onOpenSettings = { navController.navigate(SettingsRoute) }) }
             composable<LessonRoute> { entry ->
                 LessonScreen(entry.toRoute<LessonRoute>().lessonId, onClose = { navController.popBackStack() })
             }
-            composable<TunerRoute> { TunerScreen() }
-            composable<StatsRoute> { StatsScreen() }
+            composable<PracticeTimerRoute> { PracticeTimerScreen(onClose = { navController.popBackStack() }) }
+            composable<ChordLibraryRoute> { ChordLibraryScreen(onBack = { navController.popBackStack() }) }
+            composable<SettingsRoute> { SettingsScreen(onBack = { navController.popBackStack() }) }
         }
     }
 }

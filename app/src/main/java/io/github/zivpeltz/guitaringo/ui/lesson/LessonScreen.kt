@@ -9,7 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
@@ -18,6 +19,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
@@ -33,9 +35,7 @@ import io.github.zivpeltz.guitaringo.ui.appContainer
 @Composable
 fun LessonScreen(lessonId: String, onClose: () -> Unit) {
     val container = appContainer()
-    val vm = viewModel(key = lessonId) {
-        LessonViewModel(lessonId, container.curriculum, container.progress)
-    }
+    val vm = viewModel(key = lessonId) { LessonViewModel(lessonId, container) }
 
     when (val ui = vm.ui) {
         LessonUi.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -97,8 +97,8 @@ private fun ExerciseContent(exercise: Exercise, vm: LessonViewModel) {
 @Composable
 private fun FinishedScreen(ui: LessonUi.Finished, onClose: () -> Unit) {
     Column(
-        Modifier.fillMaxSize().padding(32.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(if (ui.mistakes == 0) "🎉" else "🎸", style = MaterialTheme.typography.displayLarge)
@@ -114,13 +114,44 @@ private fun FinishedScreen(ui: LessonUi.Finished, onClose: () -> Unit) {
                 "${ui.gradable - ui.mistakes} of ${ui.gradable} right first time"
             Text(text, style = MaterialTheme.typography.bodyLarge)
         }
+        ui.day?.let { day ->
+            if (day.goalJustMet) {
+                Text(
+                    "🔥 Daily goal done! Streak: ${day.streak} ${if (day.streak == 1) "day" else "days"}",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                )
+            } else {
+                val done = (day.todaySeconds / 60).coerceAtMost(day.goalSeconds / 60)
+                Text("Today: $done of ${day.goalSeconds / 60} minutes", style = MaterialTheme.typography.bodyLarge)
+                LinearProgressIndicator(
+                    progress = { (day.todaySeconds.toFloat() / day.goalSeconds).coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth().height(8.dp),
+                )
+            }
+        }
         ui.personalBests.forEach {
             Text("🏆 New best! $it", textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
+        }
+        ui.newAchievements.forEach {
+            Surface(
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(it.emoji, style = MaterialTheme.typography.headlineMedium)
+                    Column(Modifier.padding(start = 12.dp)) {
+                        Text("Achievement unlocked: ${it.title}", fontWeight = FontWeight.Bold)
+                        Text(it.description, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
         }
         Spacer(Modifier.height(8.dp))
         Button(onClick = onClose, modifier = Modifier.fillMaxWidth().height(52.dp)) {
             Text("Continue")
         }
-        Spacer(Modifier.width(1.dp))
     }
 }

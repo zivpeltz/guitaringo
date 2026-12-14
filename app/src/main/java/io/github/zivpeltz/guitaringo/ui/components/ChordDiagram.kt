@@ -55,7 +55,7 @@ fun ChordDiagram(
         val stringGap = gridW / 5
         val fretGap = gridH / FRET_ROWS
         val stroke = (size.width / 110f).coerceAtLeast(1.5f)
-        val r = minOf(stringGap, fretGap) * 0.34f
+        val r = minOf(stringGap, fretGap) * 0.42f
         fun x(string: Int) = padSide + string * stringGap
         fun yCenter(fret: Int) = padTop + (fret - baseFret + 0.5f) * fretGap
 
