@@ -84,6 +84,9 @@ private fun ExerciseContent(exercise: Exercise, vm: LessonViewModel) {
         is Exercise.IdentifyChord -> IdentifyChordExercise(exercise, chords) { vm.submit(it) }
         is Exercise.FindDiagram -> FindDiagramExercise(exercise, chords) { vm.submit(it) }
         is Exercise.Practice -> PracticeExercise(exercise) { vm.submit(true) }
+        is Exercise.ChordCheck -> ChordCheckExercise(exercise, chords) { passed, skipped ->
+            if (skipped) vm.skip() else vm.submit(passed)
+        }
         is Exercise.Changes -> ChangesExercise(
             exercise = exercise,
             chords = chords,
@@ -101,7 +104,7 @@ private fun FinishedScreen(ui: LessonUi.Finished, onClose: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(if (ui.mistakes == 0) "🎉" else "🎸", style = MaterialTheme.typography.displayLarge)
+        Text(if (ui.gradable > 0 && ui.mistakes == 0) "🎉" else "🎸", style = MaterialTheme.typography.displayLarge)
         Text(ui.headline, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Text(
             "+${ui.xp} XP",
@@ -115,13 +118,16 @@ private fun FinishedScreen(ui: LessonUi.Finished, onClose: () -> Unit) {
             Text(text, style = MaterialTheme.typography.bodyLarge)
         }
         ui.day?.let { day ->
+            val streak = "${day.streak} ${if (day.streak == 1) "day" else "days"}"
             if (day.goalJustMet) {
                 Text(
-                    "🔥 Daily goal done! Streak: ${day.streak} ${if (day.streak == 1) "day" else "days"}",
+                    "🔥 Daily goal done! Streak: $streak",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                 )
+            } else if (day.todaySeconds >= day.goalSeconds) {
+                Text("🔥 Goal already met today · $streak streak", style = MaterialTheme.typography.bodyLarge)
             } else {
                 val done = (day.todaySeconds / 60).coerceAtMost(day.goalSeconds / 60)
                 Text("Today: $done of ${day.goalSeconds / 60} minutes", style = MaterialTheme.typography.bodyLarge)

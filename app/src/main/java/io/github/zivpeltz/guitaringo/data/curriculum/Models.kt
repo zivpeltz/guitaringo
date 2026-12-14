@@ -102,6 +102,11 @@ sealed class Exercise {
         val tool: String? = null,
     ) : Exercise()
 
+    /** Play [chord]; the app listens and checks it. */
+    @Serializable
+    @SerialName("chord_check")
+    data class ChordCheck(val chord: String) : Exercise()
+
     /** The one-minute changes drill: switch between two chords and count the changes. */
     @Serializable
     @SerialName("changes")

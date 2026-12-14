@@ -77,7 +77,7 @@ object XpRules {
         exercises.forEachIndexed { i, e ->
             when {
                 e.gradable && i !in missedIndices -> xp += FIRST_TRY_CORRECT
-                (e is Exercise.Practice || e is Exercise.Changes) && i !in skippedIndices -> xp += PRACTICE_DONE
+                (e is Exercise.Practice || e is Exercise.Changes || e is Exercise.ChordCheck) && i !in skippedIndices -> xp += PRACTICE_DONE
             }
         }
         if (missedIndices.isEmpty() && exercises.any { it.gradable }) xp += PERFECT_BONUS

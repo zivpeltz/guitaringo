@@ -107,6 +107,21 @@ fun SettingsScreen(onBack: () -> Unit) {
                     )
                 }
             }
+            SettingsCard("Microphone") {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Save chord-check recordings for debugging", modifier = Modifier.weight(1f))
+                    Switch(
+                        checked = s.saveRecordings,
+                        onCheckedChange = { scope.launch { container.settings.setSaveRecordings(it) } },
+                    )
+                }
+                Text(
+                    "Off by default. When on, each chord check keeps a 3-second clip in this app's folder on your phone " +
+                        "(Android/data/io.github.zivpeltz.guitaringo/files/recordings), so you can share it to help improve " +
+                        "chord detection. Nothing is uploaded. Uninstalling deletes them.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
             SettingsCard("About Guitaringo") {
                 Text("Version $version · open source (MIT licence)", style = MaterialTheme.typography.bodyMedium)
                 Text(About.DISCLAIMER, style = MaterialTheme.typography.bodySmall)

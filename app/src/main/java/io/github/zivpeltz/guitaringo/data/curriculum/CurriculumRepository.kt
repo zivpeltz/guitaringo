@@ -46,6 +46,7 @@ object CurriculumParser {
                     val where = "${l.id}#$i"
                     when (e) {
                         is Exercise.LearnChord -> chordRef(where, e.chord)
+                        is Exercise.ChordCheck -> chordRef(where, e.chord)
                         is Exercise.Choice -> {
                             if (e.options.size < 2) errors += "$where: needs at least 2 options"
                             if (e.answer !in e.options.indices) errors += "$where: answer out of range"

@@ -92,7 +92,8 @@ fun TodayCard(
                 }
             }
             Text(
-                "Today: ${status.todaySeconds / 60} of ${status.goalSeconds / 60} min · +${status.xpToday} XP",
+                if (status.todaySeconds >= status.goalSeconds) "Today: ${status.todaySeconds / 60} min, goal met ✓ · +${status.xpToday} XP"
+                else "Today: ${status.todaySeconds / 60} of ${status.goalSeconds / 60} min · +${status.xpToday} XP",
                 style = MaterialTheme.typography.labelLarge,
             )
             LinearProgressIndicator(

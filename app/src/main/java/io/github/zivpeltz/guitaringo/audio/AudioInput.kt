@@ -81,6 +81,9 @@ class MicInput(private val context: Context) : AudioInput {
 class SyntheticInput(override val sampleRate: Int = 44_100) : AudioInput {
     @Volatile var frequencies: List<Double> = emptyList()
 
+    /** If above 0, the notes are strummed (decaying) every this many seconds instead of sustained. */
+    @Volatile var strumEverySeconds: Double = 0.0
+
     override fun frames(frameSize: Int, hop: Int): Flow<FloatArray> = flow {
         val window = SlidingWindow(frameSize)
         val chunk = FloatArray(hop)
@@ -88,10 +91,17 @@ class SyntheticInput(override val sampleRate: Int = 44_100) : AudioInput {
         var t = 0L
         while (currentCoroutineContext().isActive) {
             val freqs = frequencies
+            val every = strumEverySeconds
             for (i in 0 until hop) {
                 val time = (t + i).toDouble() / sampleRate
                 var v = 0.0
-                for (f in freqs) v += GuitarSynth.sample(f, time)
+                if (every > 0) {
+                    val since = time % every
+                    // A down-strum: each string a little later than the one before.
+                    freqs.forEachIndexed { n, f -> v += GuitarSynth.pluck(f, since - n * 0.012) }
+                } else {
+                    for (f in freqs) v += GuitarSynth.sample(f, time)
+                }
                 chunk[i] = (v * 0.25 / maxOf(1, freqs.size) + 0.002 * (random.nextDouble() * 2 - 1)).toFloat()
             }
             t += hop
@@ -114,6 +124,18 @@ object GuitarSynth {
             val f = frequency * (h + 1)
             if (f > 8000) break
             v += amplitudes[h] * kotlin.math.sin(2 * Math.PI * f * time + phases[h])
+        }
+        return v
+    }
+
+    /** A plucked note [since] seconds after the pluck: higher harmonics die away faster. */
+    fun pluck(frequency: Double, since: Double): Double {
+        if (since < 0) return 0.0
+        var v = 0.0
+        for (h in amplitudes.indices) {
+            val f = frequency * (h + 1)
+            if (f > 8000) break
+            v += amplitudes[h] * kotlin.math.exp(-since * (1.2 + 0.5 * h)) * kotlin.math.sin(2 * Math.PI * f * since + phases[h])
         }
         return v
     }

@@ -21,6 +21,8 @@ data class Settings(
     val reminderEnabled: Boolean = false,
     val reminderHour: Int = 19,
     val reminderMinute: Int = 0,
+    /** Opt-in: keep chord-check audio clips on the phone, to help tune the detector. */
+    val saveRecordings: Boolean = false,
 ) {
     val goalSeconds: Int get() = dailyGoalMinutes * 60
 }
@@ -33,6 +35,7 @@ class SettingsRepository(private val context: Context) {
         val reminderEnabled = booleanPreferencesKey("reminder_enabled")
         val reminderHour = intPreferencesKey("reminder_hour")
         val reminderMinute = intPreferencesKey("reminder_minute")
+        val saveRecordings = booleanPreferencesKey("save_recordings")
     }
 
     val settings: Flow<Settings> = context.dataStore.data.map { p ->
@@ -43,6 +46,7 @@ class SettingsRepository(private val context: Context) {
             reminderEnabled = p[Keys.reminderEnabled] ?: false,
             reminderHour = p[Keys.reminderHour] ?: 19,
             reminderMinute = p[Keys.reminderMinute] ?: 0,
+            saveRecordings = p[Keys.saveRecordings] ?: false,
         )
     }
 
@@ -56,6 +60,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun markDisclaimerSeen() =
         context.dataStore.edit { it[Keys.disclaimerSeen] = true }
+
+    suspend fun setSaveRecordings(save: Boolean) =
+        context.dataStore.edit { it[Keys.saveRecordings] = save }
 
     suspend fun setReminder(enabled: Boolean, hour: Int, minute: Int) =
         context.dataStore.edit {

@@ -166,11 +166,15 @@ lesson (`"tool": "tuner"` on a practice step). Debug builds accept
 the emulator checks were done. Unit tests: every open string detected within 2 cents. Not yet
 checked with a real guitar. Also fixed the six issues found in Phase 3.
 
-**Phase 5 — Audio II: chord check**: FFT/chromagram/template matcher, chord-check exercise,
-calibration screen (noise floor), threshold tuning with my own recordings (save debug WAVs).
-Fixes found while checking Phase 4: Today card says "6 of 5 min" after the goal is met; finish
-screen shows "5 of 5 minutes" and a bar when the goal was met earlier in the day; a skipped
-drill gets the 🎉 celebration.
+**Phase 5 — Audio II: chord check** ✅: radix-2 FFT, chroma from interpolated spectral peaks,
+templates built from each chord's real voicing plus string harmonics, `StrumListener` (adaptive
+noise floor instead of a calibration screen, onset by loudness jump, chroma averaged over the
+ringing part). `chord_check` steps after every new chord and in the Grade 1 check; one per review.
+Fails a strum if a chord tone is missing; hints name the string and finger ("don't strum the low E
+string", "check finger 2 on the high E string"). "I played it right" override after two tries.
+Opt-in "Save chord-check recordings" writes 3 s WAV clips to the app's external files folder for
+tuning. Tests: all 24 chords recognised over 4 randomised synthetic strums each, every wrong pair of
+the 8 essentials rejected. Real-guitar accuracy still unknown. Also fixed the three Phase 4 issues.
 
 **Phase 6 — Audio III: rhythm**: metronome (`AudioTrack`, sample-accurate clicks), onset
 detector, one-minute-changes counter, strum-along scoring, song practice scroller.
@@ -211,7 +215,7 @@ translations.
 - [x] Phase 2 — Curriculum data + basic exercises (2026-12-11; not yet tested on a device)
 - [x] Phase 3 — Gamification (usable MVP) (2026-12-14, verified on emulator)
 - [x] Phase 4 — Tuner / pitch detection (2026-12-14, emulator + synthetic audio; needs a real-guitar check)
-- [ ] Phase 5 — Chord check
+- [x] Phase 5 — Chord check (2026-12-14, emulator + synthetic audio; needs a real-guitar check)
 - [ ] Phase 6 — Rhythm / changes / songs
 - [ ] Phase 7 — Grade 2–3 content + polish
 - [ ] Phase 8 — Public release (disclaimer screen, privacy, CI releases)

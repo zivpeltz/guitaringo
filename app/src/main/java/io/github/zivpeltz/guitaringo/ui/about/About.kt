@@ -12,7 +12,8 @@ object About {
 
     const val PRIVACY =
         "No accounts, no ads, no tracking. Your progress stays on this phone. When a feature uses the " +
-            "microphone, the sound is analysed on the device and never recorded, stored or uploaded."
+            "microphone, the sound is analysed on the device and never uploaded. It is only stored if you turn on " +
+            "\"Save chord-check recordings\" in Settings, and then only on your phone."
 
     const val SAFETY =
         "Guitaringo is provided as is, without warranty, and is not a substitute for a qualified teacher. " +

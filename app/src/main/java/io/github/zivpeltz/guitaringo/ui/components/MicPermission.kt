@@ -46,7 +46,7 @@ fun MicPermissionCard(onAllow: () -> Unit, purpose: String = "check your tuning"
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("🎤 Microphone needed", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
-                "Guitaringo listens to $purpose. The sound is analysed on your phone and is never recorded, stored or uploaded.",
+                "Guitaringo listens to $purpose. The sound is analysed on your phone and is never uploaded.",
                 style = MaterialTheme.typography.bodyMedium,
             )
             Button(onClick = onAllow) { Text("Allow microphone") }

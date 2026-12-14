@@ -8,7 +8,7 @@ data class ReviewItem(val exercise: Exercise, val lessonId: String, val index: I
 
 /**
  * Spaced repetition, kept simple: a review mixes quiz questions from finished lessons, picking
- * more often from units that haven't been practised for a while, and ends with one changes drill.
+ * more often from units that haven't been practised for a while, and ends with one chord check and one changes drill.
  */
 object ReviewBuilder {
     const val QUIZ_ITEMS = 7
@@ -28,14 +28,15 @@ object ReviewBuilder {
                     .filter { it.id in completedLessons }
                     .flatMap { lesson ->
                         lesson.exercises.mapIndexedNotNull { i, e ->
-                            if (e.gradable || e is Exercise.Changes) ReviewItem(e, lesson.id, i, status.unit.id) to weight
+                            if (e.gradable || e is Exercise.Changes || e is Exercise.ChordCheck) ReviewItem(e, lesson.id, i, status.unit.id) to weight
                             else null
                         }
                     }
             }
         val quizzes = sample(weighted.filter { it.first.exercise.gradable }, QUIZ_ITEMS, random)
+        val check = sample(weighted.filter { it.first.exercise is Exercise.ChordCheck }, 1, random)
         val drill = sample(weighted.filter { it.first.exercise is Exercise.Changes }, 1, random)
-        return quizzes + drill
+        return quizzes + check + drill
     }
 
     /** Weighted sampling without replacement. */

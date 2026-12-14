@@ -73,6 +73,7 @@
           "exercises": [
             { "type": "learn_chord", "chord": "D",
               "text": "D uses three fingers in a little triangle on the three thinnest strings. Strum only the four thinnest strings, starting from the open D string.\n\nPlay each string one at a time and listen. If one buzzes or sounds dead, adjust that finger before strumming again." },
+            { "type": "chord_check", "chord": "D" },
             { "type": "choice", "question": "How many strings do you strum for D?",
               "options": ["4", "5", "6"], "answer": 0,
               "explanation": "Start from the open D string, the fourth string from the thinnest." },
@@ -87,6 +88,7 @@
           "exercises": [
             { "type": "learn_chord", "chord": "A",
               "text": "A puts three fingers side by side at the second fret, on the D, G and B strings. They won't all fit right behind the fret, so angle them slightly. Strum five strings, starting from the open A string." },
+            { "type": "chord_check", "chord": "A" },
             { "type": "identify_chord", "chord": "A", "options": ["A", "D"] },
             { "type": "find_diagram", "chord": "A", "options": ["A", "D"] },
             { "type": "choice", "question": "Which string is the lowest one you strum for A?",
@@ -122,6 +124,7 @@
           "exercises": [
             { "type": "learn_chord", "chord": "E",
               "text": "E is a big, full chord: strum all six strings. Your first finger goes on the G string at the first fret, with fingers 2 and 3 on the A and D strings at the second fret." },
+            { "type": "chord_check", "chord": "E" },
             { "type": "choice", "question": "How many strings do you strum for E?",
               "options": ["6", "5", "4"], "answer": 0 },
             { "type": "identify_chord", "chord": "E", "options": ["E", "A", "D"] },
@@ -165,6 +168,7 @@
           "exercises": [
             { "type": "learn_chord", "chord": "Em",
               "text": "Em is one of the easiest chords: two fingers at the second fret on the A and D strings, and strum all six strings. Minor chords tend to sound darker or sadder than major ones." },
+            { "type": "chord_check", "chord": "Em" },
             { "type": "choice", "question": "How do you turn an E chord into Em?",
               "options": ["Lift the finger on the G string", "Add a finger on the B string", "Strum fewer strings"], "answer": 0,
               "explanation": "E and Em are the same apart from the note on the G string." },
@@ -178,6 +182,7 @@
           "exercises": [
             { "type": "learn_chord", "chord": "Am",
               "text": "Am has the same shape as E, moved over by one string towards the floor. Strum five strings, from the open A string." },
+            { "type": "chord_check", "chord": "Am" },
             { "type": "choice", "question": "Am uses the same finger shape as which chord?",
               "options": ["E", "D", "A"], "answer": 0,
               "explanation": "Take the E shape and move every finger one string thinner: that's Am." },
@@ -218,6 +223,7 @@
           "exercises": [
             { "type": "learn_chord", "chord": "Dm",
               "text": "Dm is played on the same four strings as D: strum from the open D string. Your first finger goes on the thinnest string at the first fret." },
+            { "type": "chord_check", "chord": "Dm" },
             { "type": "choice", "question": "How many strings do you strum for Dm?",
               "options": ["4", "5", "6"], "answer": 0 },
             { "type": "identify_chord", "chord": "Dm", "options": ["Dm", "D", "Am"] },
@@ -264,6 +270,7 @@
           "exercises": [
             { "type": "learn_chord", "chord": "C",
               "text": "C spreads three fingers across three frets, like a staircase. Strum five strings from the A string. Arch your fingers so the open G string and the open high E ring out." },
+            { "type": "chord_check", "chord": "C" },
             { "type": "identify_chord", "chord": "C", "options": ["C", "Am", "A"] },
             { "type": "find_diagram", "chord": "C", "options": ["C", "Am", "Dm"] },
             { "type": "choice", "question": "C and Am share two fingers. Which finger moves?",
@@ -312,6 +319,7 @@
           "exercises": [
             { "type": "learn_chord", "chord": "G",
               "text": "G is a wide chord: strum all six strings. Fingers 1 and 2 go on the two thickest strings, finger 3 on the thinnest. The four strings in the middle ring open." },
+            { "type": "chord_check", "chord": "G" },
             { "type": "identify_chord", "chord": "G", "options": ["G", "C", "E"] },
             { "type": "find_diagram", "chord": "G", "options": ["G", "C", "Em"] },
             { "type": "choice", "question": "How many open strings ring in this G?",
@@ -386,6 +394,8 @@
             { "type": "identify_chord", "chord": "C", "options": ["C", "G", "Am"] },
             { "type": "find_diagram", "chord": "Dm", "options": ["Dm", "Am", "D"] },
             { "type": "find_diagram", "chord": "G", "options": ["G", "E", "C"] },
+            { "type": "chord_check", "chord": "G" },
+            { "type": "chord_check", "chord": "Dm" },
             { "type": "practice", "title": "All eight from memory",
               "text": "Play all eight chords in a random order without looking anything up: A, D, E, Am, Em, Dm, C, G. Check each one string by string.", "seconds": 120 },
             { "type": "changes", "chords": ["C", "G"], "seconds": 60 },

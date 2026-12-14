@@ -27,7 +27,8 @@ mentioned only for reference.
   All explanations and diagrams in this app are original. Optional links to external free
   lessons open the original website. Please support the original creators.
 - Song exercises use chord progressions only. No lyrics or tabs are included.
-- Microphone audio is processed **on your device only**. It is never recorded, stored or uploaded.
+- Microphone audio is processed **on your device only** and never uploaded. It is only stored if you turn on
+  "Save chord-check recordings" in Settings (off by default), and then only on your phone.
 - Guitaringo is provided **"as is", without warranty of any kind** (see [LICENSE](LICENSE)).
   It is not a substitute for a qualified teacher. Take breaks and stop if you feel pain.
   The authors are not responsible for any injury, damage or loss.
