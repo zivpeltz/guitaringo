@@ -105,8 +105,9 @@
               "text": "Changing chords smoothly is the real skill, not holding them. Move all fingers together as one shape, look for fingers that only need to slide, and go slowly. Clean and slow beats fast and messy: speed comes on its own." },
             { "type": "identify_chord", "chord": "D", "options": ["D", "A"] },
             { "type": "changes", "chords": ["D", "A"], "seconds": 60 },
-            { "type": "practice", "title": "Your first strumming",
-              "text": "Strum D four times with steady down strums, then switch to A and strum four times. Keep going. Don't stop the strumming to wait for your fingers; it's fine if the first strum after a change is messy.", "seconds": 120 }
+            { "type": "strum_along", "title": "Your first strumming",
+              "text": "Strum D four times with steady down strums, then switch to A and strum four times. Keep going. Don't stop the strumming to wait for your fingers; it's fine if the first strum after a change is messy.",
+              "chords": ["D", "A"], "bpm": 60, "loops": 4 }
           ]
         }
       ]
@@ -139,8 +140,9 @@
               "text": "Most songs are counted in groups of four: 1 2 3 4, 1 2 3 4. Each group is a bar. Strum once on every number with a down strum, and keep the counting even, like a clock ticking." },
             { "type": "choice", "question": "With one down strum on every beat, how many strums are in a bar of four?",
               "options": ["4", "8", "2"], "answer": 0 },
-            { "type": "practice", "title": "Count and strum E",
-              "text": "Strum E once per beat while counting 1 2 3 4 out loud. Keep the tempo slow and even. Counting out loud feels silly but it's the fastest way to good rhythm.", "seconds": 90 }
+            { "type": "strum_along", "title": "Count and strum E",
+              "text": "Strum E once per beat while counting 1 2 3 4 out loud. Keep it slow and even. Counting out loud feels silly but it's the fastest way to good rhythm.",
+              "chords": ["E"], "bpm": 60, "loops": 8 }
           ]
         },
         {
@@ -149,8 +151,9 @@
           "exercises": [
             { "type": "changes", "chords": ["A", "E"], "seconds": 60 },
             { "type": "changes", "chords": ["D", "E"], "seconds": 60 },
-            { "type": "practice", "title": "A–D–E progression",
-              "text": "Play A, D, E, A with four down strums each, counting out loud. Loop it. That's the backbone of hundreds of songs.", "seconds": 120 }
+            { "type": "strum_along", "title": "A–D–E progression",
+              "text": "Play A, D, E, A with four down strums each, counting out loud. That's the backbone of hundreds of songs.",
+              "chords": ["A", "D", "E", "A"], "bpm": 66, "loops": 3 }
           ]
         }
       ]
@@ -205,7 +208,7 @@
               "options": ["Stay the same but sound higher", "Have to be relearned", "Sound lower"], "answer": 0 },
             { "type": "changes", "chords": ["Em", "Am"], "seconds": 60 },
             { "type": "practice", "title": "Down-up on Am",
-              "text": "Strum Am with constant down-up strums, counting 1 and 2 and 3 and 4 and. Keep it slow and even.", "seconds": 90 }
+              "text": "Start the metronome and strum Am with constant down-up strums: down on each click, up halfway between. Count 1 and 2 and 3 and 4 and.", "seconds": 90, "tool": "metronome", "bpm": 60 }
           ]
         }
       ]
@@ -242,7 +245,7 @@
             { "type": "choice", "question": "In this pattern, which beat has no strum?",
               "options": ["Beat 3", "Beat 1", "Beat 4"], "answer": 0 },
             { "type": "practice", "title": "Pattern on Am",
-              "text": "Set a metronome to about 60 BPM. Play the pattern on Am: 1, 2 and, (3) and, 4 and. Keep your hand moving the whole time.", "seconds": 120 }
+              "text": "Start the metronome at about 60 BPM. Play the pattern on Am: 1, 2 and, (3) and, 4 and. Keep your hand moving the whole time.", "seconds": 120, "tool": "metronome", "bpm": 60 }
           ]
         },
         {
@@ -334,8 +337,9 @@
             { "type": "changes", "chords": ["G", "C"], "seconds": 60 },
             { "type": "changes", "chords": ["G", "D"], "seconds": 60 },
             { "type": "changes", "chords": ["G", "Em"], "seconds": 60 },
-            { "type": "practice", "title": "G–C–D–G",
-              "text": "Play G, C, D, G with four down strums each, then try it with the strumming pattern.", "seconds": 120 }
+            { "type": "strum_along", "title": "G–C–D–G",
+              "text": "Play G, C, D, G with four down strums each. Once it feels easy, try it with the strumming pattern from Unit 4 using the metronome in the Tools tab.",
+              "chords": ["G", "C", "D", "G"], "bpm": 66, "loops": 3 }
           ]
         },
         {

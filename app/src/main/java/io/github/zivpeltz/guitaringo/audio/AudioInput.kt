@@ -87,29 +87,38 @@ class SyntheticInput(override val sampleRate: Int = 44_100) : AudioInput {
     override fun frames(frameSize: Int, hop: Int): Flow<FloatArray> = flow {
         val window = SlidingWindow(frameSize)
         val chunk = FloatArray(hop)
-        val random = Random(7)
         var t = 0L
+        val start = System.nanoTime()
         while (currentCoroutineContext().isActive) {
-            val freqs = frequencies
-            val every = strumEverySeconds
-            for (i in 0 until hop) {
-                val time = (t + i).toDouble() / sampleRate
-                var v = 0.0
-                if (every > 0) {
-                    val since = time % every
-                    // A down-strum: each string a little later than the one before.
-                    freqs.forEachIndexed { n, f -> v += GuitarSynth.pluck(f, since - n * 0.012) }
-                } else {
-                    for (f in freqs) v += GuitarSynth.sample(f, time)
-                }
-                chunk[i] = (v * 0.25 / maxOf(1, freqs.size) + 0.002 * (random.nextDouble() * 2 - 1)).toFloat()
-            }
+            render(t, chunk)
             t += hop
             window.push(chunk, hop)
             if (window.isFull) emit(window.samples.copyOf())
-            delay(hop * 1000L / sampleRate)
+            // Keep pace with real time, like a microphone would.
+            val wait = (start + t * 1_000_000_000L / sampleRate - System.nanoTime()) / 1_000_000L
+            if (wait > 0) delay(wait)
         }
     }.flowOn(Dispatchers.Default)
+
+    private val random = Random(7)
+
+    /** Fills [out] with the samples starting at sample [t] of the stream. */
+    fun render(t: Long, out: FloatArray) {
+        val freqs = frequencies
+        val every = strumEverySeconds
+        for (i in out.indices) {
+            val time = (t + i).toDouble() / sampleRate
+            var v = 0.0
+            if (every > 0) {
+                val since = time % every
+                // A down-strum: each string a little later than the one before.
+                freqs.forEachIndexed { n, f -> v += GuitarSynth.pluck(f, since - n * 0.012) }
+            } else {
+                for (f in freqs) v += GuitarSynth.sample(f, time)
+            }
+            out[i] = (v * 0.25 / maxOf(1, freqs.size) + 0.002 * (random.nextDouble() * 2 - 1)).toFloat()
+        }
+    }
 }
 
 /** A rough plucked-string timbre: a few harmonics, the fundamental not always the loudest. */

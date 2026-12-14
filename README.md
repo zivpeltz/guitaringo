@@ -4,14 +4,20 @@
 beginner guitar practice into short daily sessions with streaks, XP and a skill path,
 and uses your phone's microphone to check that you actually played the chord.
 
-> 🚧 **Status: early development.** The app skeleton builds, but there are no lessons yet. See [PLAN.md](PLAN.md) for the design and roadmap.
+> 🚧 **Status: beta, not released yet.** The Grade 1 path, tuner, chord check, metronome,
+> strum-along scoring and play-along songs work. The audio features have so far only been
+> tested with synthetic sound, not a real guitar. See [PLAN.md](PLAN.md) for the roadmap.
 
-## Planned features
-- 🔥 Daily goals, streaks and streak freezes
-- 🗺️ A skill path from your first chord to barre chords, in a proven beginner order
-- 🎤 Mic-based chord checking, tuner and strumming-timing feedback (all on-device)
-- ⏱️ One-minute chord-change drills with personal bests
-- 🧠 Spaced repetition so old chords stay fresh
+## Features
+- 🔥 Daily goals, streaks, streak freezes, XP, levels and achievements
+- 🗺️ A skill path through the eight essential beginner chords, with short lessons and quizzes
+- 🎤 On-device microphone features: a tuner, a chord check that says which string or finger
+  to fix, a strum counter for one-minute changes, and timing feedback when strumming along
+- 🥁 A metronome with accents and tap tempo
+- 🎵 Play-along songs: traditional and public-domain chord progressions with a scrolling chart
+- ⏱️ One-minute chord-change drills with personal bests, and a free-practice timer
+- 🧠 Mixed reviews that favour what you haven't practised lately
+- 🔔 An optional daily reminder
 - 📴 Works offline, with no ads, no accounts and no tracking
 
 ## Disclaimer
@@ -26,7 +32,8 @@ mentioned only for reference.
   **not** contain, copy or redistribute any of their videos, text, images or other content.
   All explanations and diagrams in this app are original. Optional links to external free
   lessons open the original website. Please support the original creators.
-- Song exercises use chord progressions only. No lyrics or tabs are included.
+- Songs are traditional or public-domain, and only their chord progressions are included:
+  no lyrics, tabs or recordings.
 - Microphone audio is processed **on your device only** and never uploaded. It is only stored if you turn on
   "Save chord-check recordings" in Settings (off by default), and then only on your phone.
 - Guitaringo is provided **"as is", without warranty of any kind** (see [LICENSE](LICENSE)).

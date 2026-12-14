@@ -57,6 +57,9 @@ sealed class Exercise {
     /** Gradable exercises have a right answer and get re-queued when missed. */
     open val gradable: Boolean get() = false
 
+    /** Playing activities: earn practice XP unless skipped. */
+    open val activity: Boolean get() = false
+
     @Serializable
     @SerialName("info")
     data class Info(val title: String, val text: String) : Exercise()
@@ -98,17 +101,44 @@ sealed class Exercise {
         val title: String,
         val text: String,
         val seconds: Int,
-        /** Optional tool shown in the step: "tuner". */
+        /** Optional tool shown in the step: "tuner" or "metronome". */
         val tool: String? = null,
-    ) : Exercise()
+        /** Starting tempo for the metronome tool. */
+        val bpm: Int? = null,
+    ) : Exercise() {
+        override val activity get() = true
+    }
 
     /** Play [chord]; the app listens and checks it. */
     @Serializable
     @SerialName("chord_check")
-    data class ChordCheck(val chord: String) : Exercise()
+    data class ChordCheck(val chord: String) : Exercise() {
+        override val activity get() = true
+    }
 
     /** The one-minute changes drill: switch between two chords and count the changes. */
     @Serializable
     @SerialName("changes")
-    data class Changes(val chords: List<String>, val seconds: Int = 60) : Exercise()
+    data class Changes(val chords: List<String>, val seconds: Int = 60) : Exercise() {
+        override val activity get() = true
+    }
+
+    /**
+     * Strum along with the metronome: one bar of each chord in [chords], the whole list [loops] times.
+     * With the microphone on, the app scores how steady the strums were.
+     */
+    @Serializable
+    @SerialName("strum_along")
+    data class StrumAlong(
+        val title: String,
+        val text: String,
+        val chords: List<String>,
+        val bpm: Int,
+        val beatsPerBar: Int = 4,
+        val loops: Int = 2,
+    ) : Exercise() {
+        override val activity get() = true
+
+        val bars: List<SongBar> get() = List(loops) { chords }.flatten().map { SongBar(listOf(it)) }
+    }
 }

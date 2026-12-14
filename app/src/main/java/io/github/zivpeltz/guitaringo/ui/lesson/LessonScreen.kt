@@ -84,6 +84,7 @@ private fun ExerciseContent(exercise: Exercise, vm: LessonViewModel) {
         is Exercise.IdentifyChord -> IdentifyChordExercise(exercise, chords) { vm.submit(it) }
         is Exercise.FindDiagram -> FindDiagramExercise(exercise, chords) { vm.submit(it) }
         is Exercise.Practice -> PracticeExercise(exercise) { vm.submit(true) }
+        is Exercise.StrumAlong -> StrumAlongExercise(exercise, chords, onDone = { vm.submit(true) }, onSkip = { vm.skip() })
         is Exercise.ChordCheck -> ChordCheckExercise(exercise, chords) { passed, skipped ->
             if (skipped) vm.skip() else vm.submit(passed)
         }

@@ -8,21 +8,24 @@ import kotlinx.serialization.json.Json
 data class Curriculum(
     val chords: Map<String, Chord>,
     val units: List<CourseUnit>,
+    val songs: List<Song> = emptyList(),
 ) {
     fun lesson(id: String): Lesson? = units.firstNotNullOfOrNull { u -> u.lessons.find { it.id == id } }
     fun unitOfLesson(id: String): CourseUnit? = units.find { u -> u.lessons.any { it.id == id } }
 }
 
 object CurriculumParser {
-    val TOOLS = setOf("tuner")
+    val TOOLS = setOf("tuner", "metronome")
+    val TEMPO = 40..208
 
     private val json = Json { ignoreUnknownKeys = true }
 
     /** Parses chords.json plus every unit file (already ordered). */
-    fun parse(chordsJson: String, unitJsons: List<String>): Curriculum {
+    fun parse(chordsJson: String, unitJsons: List<String>, songsJson: String? = null): Curriculum {
         val chords = json.decodeFromString<ChordFile>(chordsJson).chords
         val units = unitJsons.flatMap { json.decodeFromString<UnitFile>(it).units }
-        return Curriculum(chords.associateBy { it.id }, units)
+        val songs = songsJson?.let { json.decodeFromString<SongFile>(it).songs }.orEmpty()
+        return Curriculum(chords.associateBy { it.id }, units, songs)
     }
 
     /** Content checks, so a typo in the JSON fails the unit tests instead of crashing the app. */
@@ -66,10 +69,30 @@ object CurriculumParser {
                         is Exercise.Practice -> {
                             if (e.seconds <= 0) errors += "$where: seconds must be > 0"
                             if (e.tool != null && e.tool !in TOOLS) errors += "$where: unknown tool '${e.tool}'"
+                            if (e.bpm != null && e.bpm !in TEMPO) errors += "$where: bpm out of range"
+                        }
+                        is Exercise.StrumAlong -> {
+                            e.chords.forEach { chordRef(where, it) }
+                            if (e.chords.isEmpty() || e.loops < 1) errors += "$where: needs chords and loops >= 1"
+                            if (e.bpm !in TEMPO) errors += "$where: bpm out of range"
+                            if (e.beatsPerBar !in 2..6) errors += "$where: beatsPerBar must be 2-6"
                         }
                         is Exercise.Info -> Unit
                     }
                 }
+            }
+        }
+        val songIds = mutableSetOf<String>()
+        c.songs.forEach { s ->
+            val where = "song ${s.id}"
+            if (!songIds.add(s.id)) errors += "duplicate song id ${s.id}"
+            if (s.bpm !in TEMPO) errors += "$where: bpm out of range"
+            if (s.beatsPerBar !in 2..6) errors += "$where: beatsPerBar must be 2-6"
+            s.form.filter { it !in s.parts }.forEach { errors += "$where: form names unknown part '$it'" }
+            if (s.bars.isEmpty()) errors += "$where: no bars"
+            s.bars.forEach { bar ->
+                bar.chords.forEach { chordRef(where, it) }
+                if (s.beatsPerBar % bar.chords.size != 0) errors += "$where: ${bar.chords} doesn't split ${s.beatsPerBar} beats evenly"
             }
         }
         return errors
@@ -84,6 +107,7 @@ class CurriculumRepository(private val assets: AssetManager) {
         CurriculumParser.parse(
             chordsJson = read("$dir/chords.json"),
             unitJsons = unitFiles.map { read("$dir/$it") },
+            songsJson = read("$dir/songs.json"),
         )
     }
 

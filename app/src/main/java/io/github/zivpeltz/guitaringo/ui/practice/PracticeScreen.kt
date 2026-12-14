@@ -29,7 +29,7 @@ import io.github.zivpeltz.guitaringo.ui.lesson.LessonSource
 
 /** The Practice tab: ways to practise outside the path. */
 @Composable
-fun PracticeScreen(onOpenLesson: (String) -> Unit, onOpenTimer: () -> Unit, onOpenLibrary: () -> Unit) {
+fun PracticeScreen(onOpenLesson: (String) -> Unit, onOpenTimer: () -> Unit, onOpenLibrary: () -> Unit, onOpenSongs: () -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -41,6 +41,13 @@ fun PracticeScreen(onOpenLesson: (String) -> Unit, onOpenTimer: () -> Unit, onOp
             text = "Quick questions from lessons you've finished, picking more from what you haven't practised lately, plus one changes drill.",
             action = "Start review",
             onClick = { onOpenLesson(LessonSource.review()) },
+        )
+        HubCard(
+            emoji = "🎵",
+            title = "Play along",
+            text = "Strum through traditional songs with the metronome. Turn on the mic to see how steady your timing is.",
+            action = "Pick a song",
+            onClick = onOpenSongs,
         )
         HubCard(
             emoji = "⏱️",

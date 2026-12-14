@@ -46,7 +46,20 @@ import io.github.zivpeltz.guitaringo.data.curriculum.Chord
 import io.github.zivpeltz.guitaringo.data.curriculum.Exercise
 import io.github.zivpeltz.guitaringo.domain.ChordTheory
 import io.github.zivpeltz.guitaringo.ui.components.ChordDiagram
+import io.github.zivpeltz.guitaringo.ui.appContainer
+import io.github.zivpeltz.guitaringo.ui.components.KeepScreenOn
+import io.github.zivpeltz.guitaringo.ui.components.rememberMicPermission
+import io.github.zivpeltz.guitaringo.ui.rhythm.BarChart
+import io.github.zivpeltz.guitaringo.ui.rhythm.ListenToggle
+import io.github.zivpeltz.guitaringo.ui.rhythm.PlayAlongController.Phase
+import io.github.zivpeltz.guitaringo.ui.rhythm.PlayAlongStage
+import io.github.zivpeltz.guitaringo.ui.rhythm.RhythmResultCard
+import io.github.zivpeltz.guitaringo.ui.rhythm.StrumCounter
+import io.github.zivpeltz.guitaringo.ui.rhythm.rememberPlayAlong
+import io.github.zivpeltz.guitaringo.ui.tools.MetronomePanel
 import io.github.zivpeltz.guitaringo.ui.tuner.TunerPanel
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import kotlinx.coroutines.delay
 
 private val CorrectColor = Color(0xFF2E7D32)
@@ -54,7 +67,7 @@ private val CorrectContainer = Color(0xFFDDF3DF)
 
 /** Scrollable content with a fixed area at the bottom for buttons and feedback. */
 @Composable
-private fun ExerciseLayout(
+internal fun ExerciseLayout(
     bottom: @Composable ColumnScope.() -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -70,7 +83,7 @@ private fun ExerciseLayout(
 }
 
 @Composable
-private fun PrimaryButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
+internal fun PrimaryButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
     Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(text) }
 }
 
@@ -244,16 +257,6 @@ fun FindDiagramExercise(e: Exercise.FindDiagram, chords: Map<String, Chord>, onD
 
 // ---- Practice ----
 
-/** Keeps the screen on while [active], so it doesn't lock mid-exercise. */
-@Composable
-private fun KeepScreenOn(active: Boolean) {
-    val view = LocalView.current
-    DisposableEffect(active) {
-        view.keepScreenOn = active
-        onDispose { view.keepScreenOn = false }
-    }
-}
-
 private fun beep() {
     runCatching {
         val tone = ToneGenerator(AudioManager.STREAM_MUSIC, 90)
@@ -286,6 +289,10 @@ fun PracticeExercise(e: Exercise.Practice, onDone: () -> Unit) {
         Text(e.text, style = MaterialTheme.typography.bodyLarge)
         if (e.tool == "tuner") {
             TunerPanel(compact = true)
+            return@ExerciseLayout
+        }
+        if (e.tool == "metronome") {
+            MetronomePanel(initialBpm = e.bpm ?: 60, compact = true)
             return@ExerciseLayout
         }
         Text(
@@ -325,8 +332,20 @@ fun ChangesExercise(
     var best by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(Unit) { best = loadBest(a.id, b.id) }
     KeepScreenOn(phase == ChangesPhase.Running)
+    val mic = rememberMicPermission()
+    var useMic by rememberSaveable { mutableStateOf(true) }
+    val container = appContainer()
+    val scope = rememberCoroutineScope()
+    val counter = remember { StrumCounter(container, scope) }
+    DisposableEffect(Unit) { onDispose { counter.stop() } }
     LaunchedEffect(phase) {
+        if (phase == ChangesPhase.Counting) {
+            counter.stop()
+            // Strumming once per chord: the first strum isn't a change.
+            if (counter.used && countText.isEmpty()) countText = (counter.count - 1).coerceAtLeast(0).toString()
+        }
         if (phase != ChangesPhase.Running) return@LaunchedEffect
+        if (mic.granted && useMic) counter.start()
         while (remaining > 0) {
             delay(1000)
             remaining--
@@ -374,14 +393,40 @@ fun ChangesExercise(
                     best?.let { "Your best: $it per minute" } ?: "No record yet: this sets your first one.",
                     style = MaterialTheme.typography.titleMedium,
                 )
+                if (mic.granted) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Count my strums with the mic", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        androidx.compose.material3.Switch(checked = useMic, onCheckedChange = { useMic = it })
+                    }
+                } else {
+                    TextButton(onClick = mic.request) { Text("🎤 Let the mic count your strums") }
+                }
             }
-            ChangesPhase.Running -> Text(
-                formatTime(remaining),
-                style = MaterialTheme.typography.displayLarge,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            ChangesPhase.Running -> {
+                Text(
+                    formatTime(remaining),
+                    style = MaterialTheme.typography.displayLarge,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (counter.used) {
+                    Text(
+                        "Strums heard: ${counter.count}",
+                        style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
             ChangesPhase.Counting -> {
+                if (counter.used) {
+                    Text(
+                        "The mic heard ${counter.count} strums, so about ${(counter.count - 1).coerceAtLeast(0)} changes. " +
+                            "Fix the number if some weren't clean.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                counter.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 Text("How many changes did you make?", style = MaterialTheme.typography.titleMedium)
                 OutlinedTextField(
                     value = countText,
@@ -394,6 +439,47 @@ fun ChangesExercise(
                 )
                 best?.let { Text("Your best: $it per minute") }
             }
+        }
+    }
+}
+
+// ---- Strum along ----
+
+@Composable
+fun StrumAlongExercise(e: Exercise.StrumAlong, chords: Map<String, Chord>, onDone: () -> Unit, onSkip: () -> Unit) {
+    val player = rememberPlayAlong()
+    val mic = rememberMicPermission()
+    var listen by rememberSaveable { mutableStateOf(true) }
+    val bars = remember(e) { e.bars }
+    ExerciseLayout(
+        bottom = {
+            when (player.phase) {
+                Phase.Ready -> {
+                    PrimaryButton("Start") { player.start(bars.size * e.beatsPerBar, e.bpm, e.beatsPerBar, listen && mic.granted) }
+                    TextButton(onClick = onSkip, modifier = Modifier.fillMaxWidth()) { Text("Skip for now") }
+                }
+                Phase.CountIn, Phase.Playing -> OutlinedButton(
+                    onClick = { player.stopEarly() },
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                ) { Text("Stop") }
+                Phase.Done -> {
+                    PrimaryButton("Continue", onClick = onDone)
+                    TextButton(onClick = { player.reset() }, modifier = Modifier.fillMaxWidth()) { Text("Try again") }
+                }
+            }
+        },
+    ) {
+        Text("Strum along", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text(e.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        when (player.phase) {
+            Phase.Ready -> {
+                Text(e.text, style = MaterialTheme.typography.bodyLarge)
+                Text("${e.bpm} BPM · ${bars.size} bars · one down strum per beat", style = MaterialTheme.typography.titleSmall)
+                ListenToggle(mic, listen) { listen = it }
+                BarChart(bars)
+            }
+            Phase.CountIn, Phase.Playing -> PlayAlongStage(player, bars, e.beatsPerBar, chords)
+            Phase.Done -> RhythmResultCard(player.result, player.listened)
         }
     }
 }

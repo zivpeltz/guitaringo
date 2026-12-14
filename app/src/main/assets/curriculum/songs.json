@@ -1,0 +1,46 @@
+{
+  "songs": [
+    {
+      "id": "skip_to_my_lou", "title": "Skip to My Lou", "credit": "Traditional American folk song",
+      "bpm": 80, "beatsPerBar": 4,
+      "parts": { "Verse": "D | D | A | A | D | D | A | D" },
+      "form": ["Verse", "Verse", "Verse", "Verse"]
+    },
+    {
+      "id": "tom_dooley", "title": "Tom Dooley", "credit": "Traditional American folk song, 1860s",
+      "bpm": 76, "beatsPerBar": 4,
+      "parts": {
+        "Chorus": "D | D | D | A | A | A | A | D",
+        "Verse": "D | D | D | A | A | A | A | D"
+      },
+      "form": ["Chorus", "Verse", "Chorus", "Verse", "Chorus"]
+    },
+    {
+      "id": "down_in_the_valley", "title": "Down in the Valley", "credit": "Traditional American folk song",
+      "bpm": 96, "beatsPerBar": 3,
+      "parts": { "Verse": "A | A | A | E | E | E | E | A | A | A | A | E | E | E | E | A" },
+      "form": ["Verse", "Verse"]
+    },
+    {
+      "id": "drunken_sailor", "title": "Drunken Sailor", "credit": "Traditional sea shanty",
+      "bpm": 84, "beatsPerBar": 4,
+      "parts": {
+        "Verse": "Dm | Dm | C | C | Dm | Dm | Dm C | Dm",
+        "Chorus": "Dm | Dm | C | C | Dm | Dm | Dm C | Dm"
+      },
+      "form": ["Verse", "Chorus", "Verse", "Chorus"]
+    },
+    {
+      "id": "when_the_saints", "title": "When the Saints Go Marching In", "credit": "Traditional spiritual",
+      "bpm": 88, "beatsPerBar": 4,
+      "parts": { "Verse": "G | G | G | G | G | G | D | D | G | G | C | C | G | D | G | G" },
+      "form": ["Verse", "Verse", "Verse"]
+    },
+    {
+      "id": "amazing_grace", "title": "Amazing Grace", "credit": "Words by John Newton (1779), tune \"New Britain\" (1829)",
+      "bpm": 80, "beatsPerBar": 3,
+      "parts": { "Verse": "G | G | C | G | G | G | D | D | G | G | C | G | G | D | G | G" },
+      "form": ["Verse", "Verse", "Verse"]
+    }
+  ]
+}

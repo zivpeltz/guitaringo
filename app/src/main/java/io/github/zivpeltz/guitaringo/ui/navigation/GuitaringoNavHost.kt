@@ -30,19 +30,23 @@ import io.github.zivpeltz.guitaringo.ui.path.PathScreen
 import io.github.zivpeltz.guitaringo.ui.practice.PracticeScreen
 import io.github.zivpeltz.guitaringo.ui.practice.PracticeTimerScreen
 import io.github.zivpeltz.guitaringo.ui.progress.ProgressScreen
-import io.github.zivpeltz.guitaringo.ui.tuner.TunerScreen
+import io.github.zivpeltz.guitaringo.ui.songs.SongPlayerScreen
+import io.github.zivpeltz.guitaringo.ui.songs.SongsScreen
+import io.github.zivpeltz.guitaringo.ui.tools.ToolsScreen
 import io.github.zivpeltz.guitaringo.ui.settings.SettingsScreen
 import kotlinx.serialization.Serializable
 import kotlin.reflect.KClass
 
 @Serializable object PathRoute
 @Serializable object PracticeRoute
-@Serializable object TunerRoute
+@Serializable object ToolsRoute
 @Serializable object ProgressRoute
 @Serializable data class LessonRoute(val lessonId: String)
 @Serializable object PracticeTimerRoute
 @Serializable object ChordLibraryRoute
 @Serializable object SettingsRoute
+@Serializable object SongsRoute
+@Serializable data class SongRoute(val songId: String)
 
 /** A bottom tab, and the sub-screens that keep it highlighted. */
 private class Tab(val route: Any, val label: String, val icon: ImageVector, val children: List<KClass<*>> = emptyList()) {
@@ -51,13 +55,13 @@ private class Tab(val route: Any, val label: String, val icon: ImageVector, val 
 
 private val tabs = listOf(
     Tab(PathRoute, "Path", Icons.Filled.Route),
-    Tab(PracticeRoute, "Practice", Icons.Filled.FitnessCenter, listOf(ChordLibraryRoute::class)),
-    Tab(TunerRoute, "Tuner", Icons.Filled.GraphicEq),
+    Tab(PracticeRoute, "Practice", Icons.Filled.FitnessCenter, listOf(ChordLibraryRoute::class, SongsRoute::class)),
+    Tab(ToolsRoute, "Tools", Icons.Filled.GraphicEq),
     Tab(ProgressRoute, "Progress", Icons.Filled.BarChart, listOf(SettingsRoute::class)),
 )
 
 /** Screens where you're focused on playing: no bottom bar. */
-private val fullScreen = listOf(LessonRoute::class, PracticeTimerRoute::class)
+private val fullScreen = listOf(LessonRoute::class, PracticeTimerRoute::class, SongRoute::class)
 
 @Composable
 fun GuitaringoNavHost() {
@@ -102,9 +106,16 @@ fun GuitaringoNavHost() {
                     onOpenLesson = openLesson,
                     onOpenTimer = openTimer,
                     onOpenLibrary = { navController.navigate(ChordLibraryRoute) },
+                    onOpenSongs = { navController.navigate(SongsRoute) },
                 )
             }
-            composable<TunerRoute> { TunerScreen() }
+            composable<ToolsRoute> { ToolsScreen() }
+            composable<SongsRoute> {
+                SongsScreen(onBack = { navController.popBackStack() }, onOpenSong = { navController.navigate(SongRoute(it)) })
+            }
+            composable<SongRoute> { entry ->
+                SongPlayerScreen(entry.toRoute<SongRoute>().songId, onBack = { navController.popBackStack() })
+            }
             composable<ProgressRoute> { ProgressScreen(onOpenSettings = { navController.navigate(SettingsRoute) }) }
             composable<LessonRoute> { entry ->
                 LessonScreen(entry.toRoute<LessonRoute>().lessonId, onClose = { navController.popBackStack() })

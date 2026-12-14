@@ -15,12 +15,26 @@ class CurriculumTest {
         unitJsons = dir.listFiles { f -> f.name.startsWith("grade") && f.name.endsWith(".json") }!!
             .sortedBy { it.name }
             .map { it.readText() },
+        songsJson = File(dir, "songs.json").readText(),
     )
 
     @Test
     fun `curriculum content is valid`() {
         val errors = CurriculumParser.validate(curriculum)
         assertTrue(errors.joinToString("\n"), errors.isEmpty())
+    }
+
+    @Test
+    fun `songs use only grade 1 chords and split bars evenly`() {
+        assertTrue(curriculum.songs.size >= 5)
+        val grade1 = curriculum.chords.values.filter { it.grade == 1 }.map { it.id }.toSet()
+        curriculum.songs.forEach { song -> assertTrue(song.id, grade1.containsAll(song.chordIds)) }
+        val sailor = curriculum.songs.first { it.id == "drunken_sailor" }
+        val split = sailor.bars.first { it.chords.size == 2 }
+        assertEquals("Dm", split.chordAt(1, 4))
+        assertEquals("C", split.chordAt(2, 4))
+        assertEquals("Verse", sailor.bars.first().partStart)
+        assertEquals(32, sailor.bars.size)
     }
 
     @Test

@@ -176,11 +176,27 @@ Opt-in "Save chord-check recordings" writes 3 s WAV clips to the app's external 
 tuning. Tests: all 24 chords recognised over 4 randomised synthetic strums each, every wrong pair of
 the 8 essentials rejected. Real-guitar accuracy still unknown. Also fixed the three Phase 4 issues.
 
-**Phase 6 — Audio III: rhythm**: metronome (`AudioTrack`, sample-accurate clicks), onset
-detector, one-minute-changes counter, strum-along scoring, song practice scroller.
+**Phase 6 — Audio III: rhythm** ✅: `ClickTrack` renders clicks on exact samples and `Metronome`
+streams it through `AudioTrack` (2.4/3.2 kHz pings). `OnsetDetector`: SuperFlux-style spectral
+flux in 60–1500 Hz (reference = louder of the frames 2–3 hops back, max-filtered across bins),
+adaptive threshold, a noise floor that is the quietest moment of the last 2 s, timing taken from
+the start of the rise. It ignores the metronome's own clicks. `RhythmScorer` removes the phone's
+constant latency (circular mean, then median) and scores beats hit within ±70 ms, plus the RMS
+wobble. UI: the Tuner tab became **Tools** (tuner + metronome with tap tempo, accent, 2/3/4/6
+beats per bar); `strum_along` lesson steps (four Grade 1 practice steps converted) with count-in,
+scrolling bar chart and a timing score; `"tool": "metronome"` practice steps; the changes drill
+counts strums with the mic and pre-fills the count; **Play along** in the Practice tab with six
+traditional or public-domain songs (chords only) that log practice time. Tests: strums found at
+70–120 BPM, over ringing chords, with clicks mixed in, none in silence or noise; latency removed;
+misses, extras and wobble scored. Emulator: 100% / ±3 ms on synthetic strums, 14 strums heard in
+the changes drill. Not yet checked with a real guitar.
 
 **Phase 7 — Grade 2 & 3 content + polish**: remaining units, "exam" boss levels, animations,
 sounds, haptics, app icon, dark mode, backup/export of progress to a JSON file.
+Fixes found while checking Phase 6: rotating the phone or switching light/dark mode resets a
+running play-along, chord check or changes drill (their state lives in the screen, not a
+ViewModel); a song only earns free-practice XP (1 per minute), so finishing one should be worth
+something; the mic can't tell counting out loud from strumming (say so in the strum-along tip).
 
 **Phase 8 — Release**: About/Disclaimer screen, PRIVACY.md, signed release APK via GitHub
 Actions + GitHub Releases, screenshots in README, CONTRIBUTING.md (how to add lessons in
@@ -216,7 +232,7 @@ translations.
 - [x] Phase 3 — Gamification (usable MVP) (2026-12-14, verified on emulator)
 - [x] Phase 4 — Tuner / pitch detection (2026-12-14, emulator + synthetic audio; needs a real-guitar check)
 - [x] Phase 5 — Chord check (2026-12-14, emulator + synthetic audio; needs a real-guitar check)
-- [ ] Phase 6 — Rhythm / changes / songs
+- [x] Phase 6 — Rhythm / changes / songs (2026-12-14, emulator + synthetic audio; needs a real-guitar check)
 - [ ] Phase 7 — Grade 2–3 content + polish
 - [ ] Phase 8 — Public release (disclaimer screen, privacy, CI releases)
 - [x] Repo created: https://github.com/zivpeltz/guitaringo (README, LICENSE, disclaimer)
